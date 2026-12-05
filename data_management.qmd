@@ -3,6 +3,8 @@ title: "data"
 format: pdf
 ---
 
+The is for importing and wrangling data so I can make it into a single useable dataset to go into the data/ folder for analysis in the report.
+
 ```{r}
 library(tidyverse)
 glimpse(read_tsv("data/english_learners24-25.txt"))

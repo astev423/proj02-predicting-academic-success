@@ -1,0 +1,66 @@
+---
+title: "Using Real World Data to Predict Academic Success"
+format:
+  pdf:
+    echo: false
+  html:
+    echo: true
+---
+
+## Introduction
+
+Introduction (~1/2 page): the problem you want to help solve, who has it, why it matters, and the research question you will answer to help.
+
+Introduction and data source. The problem and why it matters are clearly stated, the research question is a clear association between a response and at least one predictor, and it is clear how answering it helps. The data source is cited, and the report explains who collected the data, how and why they were collected, and what one row represents. Citations are given for any outside research.
+
+## Data source
+
+Data source (~1 page): to address this question, where did you get the data and how? Did you download it, scrape it, or collect it on your own? Cite your data. Say who collected it, how and why it was collected, and what one row represents. Consider evaluating the data using the concepts learned as part of the first project.
+
+## Data preparation
+
+Data preparation (~1 to 2 pages): what you did to get the data ready for analysis, and why. For example, which datasets you joined, which variable you needed and how you calculated it, which rows you filtered out and why, and how you handled missing values.
+
+Data preparation. The steps taken to prepare the data are clearly described, including the decisions made along the way and why (joins, new variables and how they were calculated, filtered rows, handling of missing values). Variables needed to follow the report are concisely defined, and the code matches what the text says.
+
+## Analysis methods
+
+Analysis methods (~1 page): the methods you chose, and why they are appropriate for your research question and your variables. You may use methods from other classes, but you must document and explain each one clearly.
+
+Analysis methods. The methods chosen are appropriate for the research question and the types of variables, and the report explains why. Any method from outside this class is documented and explained clearly.
+
+
+## Results
+
+Results (~5 to 7 pages): across this section, include at least one tbl_summary table, nicely formatted (not raw R output), and at least three plots, each explained in the text.
+Univariate summaries: a tbl_summary table of your variables, and histograms or bar charts of the key ones.
+Bivariate comparisons: how your response relates to your predictors.
+Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting.
+
+Results. The report includes at least one nicely formatted tbl_summary table and at least three plots, each explained in the text. The univariate and bivariate summaries help the reader understand the observations and the relevant relationships between variables. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
+
+## Conclusion
+
+Conclusion (~1/2 page): what you found, and your answer to the research question.
+
+Conclusion and recommendations. The conclusion clearly answers the research question and does not overreach. The prediction or recommendation is clearly stated, follows from the analysis, and acknowledges its uncertainty. The results are put into the larger context of the problem.
+
+## Recommendations
+
+Recommendations (~1/2 page): a prediction or recommendation for the person with the problem, based on your results, and how certain you are of it.
+
+# Limitations
+
+Limitations (~1/2 page): problems with the data and the methods, including reliability and validity, and what your model cannot tell us.
+
+Limitations, ethics and privacy, and AI disclosure. The limitations of the data and the analysis are thoughtfully considered, including reliability and validity, and any ideas for future work are realistic and relevant. Privacy and ethical issues in collecting the data or in the analysis are discussed, along with what was done about them. The AI disclosure says how AI tools were used and compares that to the proposal.
+
+# Ethics and privacy
+
+Ethics and privacy (~1/2 page): privacy concerns and ethical issues in how the data were collected or how you analyzed them, and what you did about them.
+
+# AI disclosure
+
+AI disclosure (a few sentences): how you used LLMs or other AI tools in this project. Compare it to your proposal’s LLM disclaimer and say what changed.
+
+Organization and formatting. The report is neatly written and organized with clear section headers and appropriately sized figures with informative labels. Numerical results are displayed with a reasonable number of digits. Citations and links are properly formatted. There is no extraneous output, such as glimpses or unnecessary tables that aren’t crucial to your results. Warnings and messages are hidden in both versions. Both report.pdf (code hidden) and report.html (code showing) are in the repo. The main body of the PDF (everything except the appendix) is between 10 and 15 pages.
