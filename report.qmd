@@ -13,9 +13,9 @@ Education is incredibly important for the individual and society as a whole. Peo
 
 ## Data source
 
-Data source (~1 page): to address this question, where did you get the data and how? Did you download it, scrape it, or collect it on your own? Cite your data. Say who collected it, how and why it was collected, and what one row represents. Consider evaluating the data using the concepts learned as part of the first project. 
+I gathered several datasets from the [California Department of Education's downloadable data files](https://www.cde.ca.gov/ds/ad/downloadabledata.asp). The data from this website is collected by public schools across California and then [reported to the California Department of Education](https://www.cde.ca.gov/ds/ad/aedo.asp). This data is collected for reasons such as deciding school funding, staffing needs, and  ensuring schools follow policies. To gather the data, I clicked on the links for categories I was interested in, such as graduation and drop out rates, and downloaded the dataset in that category for the year 2024-2025. The categories of datasets I chose to download for this project were "Absenteeism", "Academic Mathematics Indicator" in "Accountability", "Assessment", "Englisher Learners", "Free or Reduced-Price Meal (Student Poverty)", and "Graduate and Dropout". 
 
-The data source is cited, and the report explains who collected the data, how and why they were collected, and what one row represents. Citations are given for any outside research.
+In each of the above datasets a row represents a particular school for a given year. The row is made up of identifiers for the county, district, and then specific school for that district. After those identifiers, the relevant data is given for each school for that year. For example, in the dataset on chronic absenteeism after the identifiers the chronic absentee count and rate is given, and in the dataset on graduation and dropouts the rate and count of graduation and dropouts are given for each school in a given year.
 
 ## Data preparation
 
