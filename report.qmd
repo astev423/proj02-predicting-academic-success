@@ -9,13 +9,13 @@ format:
 
 ## Introduction
 
-Introduction (~1/2 page): the problem you want to help solve, who has it, why it matters, and the research question you will answer to help.
-
-Introduction and data source. The problem and why it matters are clearly stated, the research question is a clear association between a response and at least one predictor, and it is clear how answering it helps. The data source is cited, and the report explains who collected the data, how and why they were collected, and what one row represents. Citations are given for any outside research.
+Education is incredibly important for the individual and society as a whole. People who are more educated tend to be more successful in life. But schools often have students who don't perform well academically or even drop out. That is a problem since it could hinder that student's success in life and large numbers of students under performing could hurt the funding for a school. In this report I aim to help those students and schools by investigating factors that lead to both success and under performance by students. Particularly, I will examine how factors such as absenteeism, school district, staff count, and economic conditions affect the academic success of students, such as their assessment scores and graduation rates. By looking at how these factors affect academic success, I can make recommendations for both students and school staff on how to ensure as many people are successful as possible. For example, if low staff count has a large negative effect on graduation rate, I would recommend schools to invest more of their budget on staff. 
 
 ## Data source
 
-Data source (~1 page): to address this question, where did you get the data and how? Did you download it, scrape it, or collect it on your own? Cite your data. Say who collected it, how and why it was collected, and what one row represents. Consider evaluating the data using the concepts learned as part of the first project.
+Data source (~1 page): to address this question, where did you get the data and how? Did you download it, scrape it, or collect it on your own? Cite your data. Say who collected it, how and why it was collected, and what one row represents. Consider evaluating the data using the concepts learned as part of the first project. 
+
+The data source is cited, and the report explains who collected the data, how and why they were collected, and what one row represents. Citations are given for any outside research.
 
 ## Data preparation
 
