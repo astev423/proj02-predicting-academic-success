@@ -7,8 +7,36 @@ The is for importing and wrangling data so I can make it into a single useable d
 
 ```{r}
 library(tidyverse)
-glimpse(read_tsv("data/english_learners24-25.txt"))
-glimpse(read_tsv("data/chronicabsenteeism25-v2.txt"))
-glimpse(read_tsv("data/graduation_rate_24-25.txt"))
-glimpse(read_csv("data/sb_ca2025_1.csv"))
+library(readxl)
+library(readr)
+library(janitor)
+```
+
+## Convert all raw files to CSV and store in folder
+
+```{r}
+#| warning: false
+math_assessment_scores <- read_excel("data/academic_math_indicator_accountability.xlsx")
+math_assessment_scores <- clean_names(math_assessment_scores)
+write_csv(math_assessment_scores, "data/raw_converted_to_csvs/math_assessment_scores.csv")
+
+smarter_balanced_assessment_scores <- read_delim("data/smarter_balanced_assessment_all_students.txt", delim = "^")
+smarter_balanced_assessment_scores <- clean_names(smarter_balanced_assessment_scores)
+write_csv(smarter_balanced_assessment_scores, "data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
+
+graduation_rates <- read_tsv("data/graduation_rate_24-25.txt")
+graduation_rates <- clean_names(graduation_rates)
+write_csv(graduation_rates, "data/raw_converted_to_csvs/graduation_rates.csv")
+
+free_meal_poverty_data <- read_excel("data/free-reduce-meals-poverty-2425.xlsx", sheet = 2, skip = 1) # Title row gets treated as column, so skip it
+free_meal_poverty_data <- clean_names(free_meal_poverty_data)
+write_csv(free_meal_poverty_data, "data/raw_converted_to_csvs/free_meal_poverty_data.csv")
+
+chronic_absenteeism <- read_tsv("data/chronicabsenteeism25-v2.txt")
+chronic_absenteeism <- clean_names(chronic_absenteeism)
+write_csv(chronic_absenteeism, "data/raw_converted_to_csvs/chronic_absenteeism.csv")
+
+english_learners <- read_tsv("data/english_learners24-25.txt")
+english_learners <- clean_names(english_learners)
+write_csv(english_learners, "data/raw_converted_to_csvs/english_learners.csv")
 ```

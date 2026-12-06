@@ -15,13 +15,15 @@ Education is incredibly important for the individual and society as a whole. Peo
 
 I gathered several datasets from the [California Department of Education's downloadable data files](https://www.cde.ca.gov/ds/ad/downloadabledata.asp). The data from this website is collected by public schools across California and then [reported to the California Department of Education](https://www.cde.ca.gov/ds/ad/aedo.asp). This data is collected for reasons such as deciding school funding, staffing needs, and  ensuring schools follow policies. To gather the data, I clicked on the links for categories I was interested in, such as graduation and drop out rates, and downloaded the dataset in that category for the year 2024-2025. The categories of datasets I chose to download for this project were "Absenteeism", "Academic Mathematics Indicator" in "Accountability", "Assessment", "Englisher Learners", "Free or Reduced-Price Meal (Student Poverty)", and "Graduate and Dropout". 
 
-In each of the above datasets a row represents a particular school for a given year. The row is made up of identifiers for the county, district, and then specific school for that district. After those identifiers, the relevant data is given for each school for that year. For example, in the dataset on chronic absenteeism after the identifiers the chronic absentee count and rate is given, and in the dataset on graduation and dropouts the rate and count of graduation and dropouts are given for each school in a given year.
+In each of the above datasets a row represents a particular county, district, or specific school for a given year. The records for specific schools, which I will be using, are given after the county and district rows. The county and district rows do not contain any value for the school name column so they can easily be filtered out to get to the individual school data which. The row is made up of identifiers for the county, district, and then specific school for that district. After those identifiers, the relevant data is given for each school for that year. For example, in the dataset on chronic absenteeism after the identifiers the chronic absentee count and rate is given, and in the dataset on graduation and dropouts the rate and count of graduation and dropouts are given for each school in a given year.
 
 ## Data preparation
 
 Data preparation (~1 to 2 pages): what you did to get the data ready for analysis, and why. For example, which datasets you joined, which variable you needed and how you calculated it, which rows you filtered out and why, and how you handled missing values.
 
 Data preparation. The steps taken to prepare the data are clearly described, including the decisions made along the way and why (joins, new variables and how they were calculated, filtered rows, handling of missing values). Variables needed to follow the report are concisely defined, and the code matches what the text says.
+
+After downloading all the data from the categories described above for the year 2024-2025 I then looked at the raw data file to see what I was working with. The raw data came the forms of carat and tab separated files and Excel sheets. Since the datasets were all in different formats the first thing I needed to do was to convert them to a consistent format. I chose to convert them to CSV because that was the file format I was most familiar with. 
 
 ## Analysis methods
 
@@ -53,7 +55,7 @@ Recommendations (~1/2 page): a prediction or recommendation for the person with 
 
 Limitations (~1/2 page): problems with the data and the methods, including reliability and validity, and what your model cannot tell us.
 
-Limitations, ethics and privacy, and AI disclosure. The limitations of the data and the analysis are thoughtfully considered, including reliability and validity, and any ideas for future work are realistic and relevant. Privacy and ethical issues in collecting the data or in the analysis are discussed, along with what was done about them. The AI disclosure says how AI tools were used and compares that to the proposal.
+Limitations, ethics and privacy, and AI disclosure. The limitations of the data and the analysis are thoughtfully considered, including reliability and validity, and any ideas for future work are realistic and relevant. Privacy and ethical issues in collecting the data or in the analysis are discussed, along with what was done about them.
 
 # Ethics and privacy
 
@@ -62,5 +64,7 @@ Ethics and privacy (~1/2 page): privacy concerns and ethical issues in how the d
 # AI disclosure
 
 AI disclosure (a few sentences): how you used LLMs or other AI tools in this project. Compare it to your proposal’s LLM disclaimer and say what changed.
+
+I used ChatGPT initially to help brainstorm project ideas and find quality data sources and sources how help explain the datasets. I also used ChatGPT to help me understand quirks in the datasets such as titles being treated as column names in the Excel sheets and how to read the tab and carat separated datasets into R.
 
 Organization and formatting. The report is neatly written and organized with clear section headers and appropriately sized figures with informative labels. Numerical results are displayed with a reasonable number of digits. Citations and links are properly formatted. There is no extraneous output, such as glimpses or unnecessary tables that aren’t crucial to your results. Warnings and messages are hidden in both versions. Both report.pdf (code hidden) and report.html (code showing) are in the repo. The main body of the PDF (everything except the appendix) is between 10 and 15 pages.
