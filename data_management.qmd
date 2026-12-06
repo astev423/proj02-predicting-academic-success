@@ -40,3 +40,22 @@ english_learners <- read_tsv("data/english_learners24-25.txt")
 english_learners <- clean_names(english_learners)
 write_csv(english_learners, "data/raw_converted_to_csvs/english_learners.csv")
 ```
+
+## Import saved CSVs if needed to avoid rerunning making them again
+
+```{r}
+math_assessment_scores <- read_csv("data/raw_converted_to_csvs/math_assessment_scores.csv")
+smarter_balanced_assessment_scores <- read_csv("data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
+english_learners <- read_csv("data/raw_converted_to_csvs/english_learners.csv")
+chronic_absenteeism <- read_csv("data/raw_converted_to_csvs/chronic_absenteeism.csv")
+free_meal_poverty_data <- read_csv("data/raw_converted_to_csvs/free_meal_poverty_data.csv")
+graduation_rates <- read_csv("data/raw_converted_to_csvs/graduation_rates.csv")
+```
+
+## Make columns I need have a consistent name so they can be joined together
+
+```{r}
+
+```
+
+## Join all useful columns into one data frame then save it as CSV for analysis in report
