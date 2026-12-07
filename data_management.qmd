@@ -107,7 +107,7 @@ write_csv(graduation_rates, "data/cleaned_data/graduation_rates.csv")
 
 # The more negative currstatus is, the worse the scores, the more positive,
 # the better: documentation: https://www.cde.ca.gov/ta/ac/cm/fsems.asp
-math_assessment_scores %>%
+math_assessment_scores <- math_assessment_scores %>%
   filter(rtype == "S", studentgroup == "ALL", currstatus != "NA") %>%
   select(cds, currstatus)
 write_csv(math_assessment_scores, 
@@ -140,3 +140,14 @@ write_csv(smarter_balanced_assessment_scores,
 ```
 
 ## Join all useful columns into one data frame then save it as CSV for analysis in report
+```{r}
+# Full join as some cds codes might be missing
+combined_clean_data <- full_join(combined_clean_data, free_meal_poverty_data)
+combined_clean_data <- full_join(combined_clean_data, free_meal_poverty_data)
+combined_clean_data <- full_join(combined_clean_data, graduation_rates)
+combined_clean_data <- full_join(combined_clean_data, math_assessment_scores)
+combined_clean_data <- full_join(combined_clean_data, smarter_balanced_assessment_scores)
+
+write_csv(combined_clean_data, 
+          "data/cleaned_data/combined_clean_data.csv")
+```
