@@ -18,47 +18,67 @@ library(janitor)
 #| warning: false
 chronic_absenteeism <- read_tsv("data/chronicabsenteeism25-v2.txt")
 chronic_absenteeism <- clean_names(chronic_absenteeism)
-write_csv(chronic_absenteeism, "data/raw_converted_to_csvs/chronic_absenteeism.csv")
+write_csv(chronic_absenteeism, 
+          "data/raw_converted_to_csvs/chronic_absenteeism.csv")
 
 english_learners <- read_tsv("data/english_learners24-25.txt")
 english_learners <- clean_names(english_learners)
 write_csv(english_learners, "data/raw_converted_to_csvs/english_learners.csv")
 
-free_meal_poverty_data <- read_excel("data/free-reduce-meals-poverty-2425.xlsx", sheet = 2, skip = 1) # Title row gets treated as column, so skip it
+free_meal_poverty_data <- 
+  read_excel("data/free-reduce-meals-poverty-2425.xlsx", 
+             sheet = 2, skip = 1) # Title row gets treated as column, so skip it
 free_meal_poverty_data <- clean_names(free_meal_poverty_data)
-write_csv(free_meal_poverty_data, "data/raw_converted_to_csvs/free_meal_poverty_data.csv")
+write_csv(free_meal_poverty_data, 
+          "data/raw_converted_to_csvs/free_meal_poverty_data.csv")
 
 graduation_rates <- read_tsv("data/graduation_rate_24-25.txt")
 graduation_rates <- clean_names(graduation_rates)
 write_csv(graduation_rates, "data/raw_converted_to_csvs/graduation_rates.csv")
 
-math_assessment_scores <- read_excel("data/academic_math_indicator_accountability.xlsx")
+math_assessment_scores <- 
+  read_excel("data/academic_math_indicator_accountability.xlsx")
 math_assessment_scores <- clean_names(math_assessment_scores)
-write_csv(math_assessment_scores, "data/raw_converted_to_csvs/math_assessment_scores.csv")
+write_csv(math_assessment_scores, 
+          "data/raw_converted_to_csvs/math_assessment_scores.csv")
 
-smarter_balanced_assessment_scores <- read_delim("data/smarter_balanced_assessment_all_students.txt", delim = "^")
-smarter_balanced_assessment_scores <- clean_names(smarter_balanced_assessment_scores)
-write_csv(smarter_balanced_assessment_scores, "data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
+smarter_balanced_assessment_scores <- 
+  read_delim("data/smarter_balanced_assessment_all_students.txt", delim = "^")
+smarter_balanced_assessment_scores <- 
+  clean_names(smarter_balanced_assessment_scores)
+write_csv(smarter_balanced_assessment_scores, 
+          "data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
 ```
 
 ## Import saved CSVs if needed to avoid rerunning making them again
 
 ```{r}
-chronic_absenteeism <- read_csv("data/raw_converted_to_csvs/chronic_absenteeism.csv")
-english_learners <- read_csv("data/raw_converted_to_csvs/english_learners.csv")
-free_meal_poverty_data <- read_csv("data/raw_converted_to_csvs/free_meal_poverty_data.csv")
-graduation_rates <- read_csv("data/raw_converted_to_csvs/graduation_rates.csv")
-math_assessment_scores <- read_csv("data/raw_converted_to_csvs/math_assessment_scores.csv")
-smarter_balanced_assessment_scores <- read_csv("data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
+chronic_absenteeism <- 
+  read_csv("data/raw_converted_to_csvs/chronic_absenteeism.csv")
+english_learners <- 
+  read_csv("data/raw_converted_to_csvs/english_learners.csv")
+free_meal_poverty_data <- 
+  read_csv("data/raw_converted_to_csvs/free_meal_poverty_data.csv")
+graduation_rates <- 
+  read_csv("data/raw_converted_to_csvs/graduation_rates.csv")
+math_assessment_scores <- 
+  read_csv("data/raw_converted_to_csvs/math_assessment_scores.csv")
+smarter_balanced_assessment_scores <- 
+  read_csv("data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
 ```
 
 ## Cleaning data: remove all non school rows, create CDS code if dataset doesn't have it, and select only columns I need
 
 ```{r}
 chronic_absenteeism <- chronic_absenteeism %>%
-  filter(aggregate_level == "S", reporting_category == "TA", chronic_absenteeism_count != "*", chronic_absenteeism_rate != "*") %>%
+  filter(aggregate_level == "S", 
+         reporting_category == "TA", 
+         chronic_absenteeism_count != "*", 
+         chronic_absenteeism_rate != "*") %>%
   mutate(cds = paste(county_code, district_code, school_code, sep = "")) %>%
-  select(cds, charter_school, chronic_absenteeism_count, chronic_absenteeism_rate)
+  select(cds, 
+         charter_school, 
+         chronic_absenteeism_count, chronic_absenteeism_rate)
 write_csv(chronic_absenteeism, "data/cleaned_data/chronic_absenteeism.csv")
 
 english_learners <- english_learners %>%
@@ -67,13 +87,55 @@ english_learners <- english_learners %>%
 write_csv(english_learners, "data/cleaned_data/english_learners.csv")
 
 free_meal_poverty_data <- free_meal_poverty_data %>%
-  mutate(cds = paste(county_code, district_code, school_code, sep = ""), percent_eligible_frpm_k_12 = percent_percent_eligible_frpm_k_12) %>%
-  select(cds, school_type, enrollment_k_12, frpm_count_k_12, percent_eligible_frpm_k_12)
-write_csv(free_meal_poverty_data, "data/cleaned_data/free_meal_poverty_data.csv")
+  mutate(cds = paste(county_code, district_code, school_code, sep = ""), 
+         percent_eligible_frpm_k_12 = percent_percent_eligible_frpm_k_12) %>%
+  select(cds, school_type, enrollment_k_12, 
+         frpm_count_k_12, percent_eligible_frpm_k_12)
+write_csv(free_meal_poverty_data, 
+          "data/cleaned_data/free_meal_poverty_data.csv")
 
-```
+graduation_rates <- graduation_rates %>%
+  filter(aggregate_level == "S", 
+         reporting_category == "TA", 
+         cohort_students != "*", 
+         regular_hs_diploma_graduates_count != "*", 
+         regular_hs_diploma_graduates_rate != "*") %>%
+  mutate(cds = paste(county_code, district_code, school_code, sep = "")) %>%
+  select(cds, cohort_students, regular_hs_diploma_graduates_count, 
+         regular_hs_diploma_graduates_rate)
+write_csv(graduation_rates, "data/cleaned_data/graduation_rates.csv")
 
-```{r}
+# The more negative currstatus is, the worse the scores, the more positive,
+# the better: documentation: https://www.cde.ca.gov/ta/ac/cm/fsems.asp
+math_assessment_scores %>%
+  filter(rtype == "S", studentgroup == "ALL", currstatus != "NA") %>%
+  select(cds, currstatus)
+write_csv(math_assessment_scores, 
+          "data/cleaned_data/math_assessment_scores.csv")
+
+smarter_balanced_assessment_scores <- smarter_balanced_assessment_scores %>%
+  # grade 13 is total for whole school, test id 1 is english
+  # test id 2 is math, documentation: "https://caaspp-elpac.ets.org/caaspp/
+              # ResearchFileFormatSB?ps=true&lstTestYear=2026&lstTestType=B"
+  filter(school_name != "NA", grade == 13) %>%
+  mutate(cds = paste(county_code, district_code, school_code, sep = "")) %>%
+  select(cds, test_id, total_students_enrolled, 
+         total_students_tested_with_scores,
+         percentage_standard_exceeded,
+         count_standard_exceeded,
+         percentage_standard_met,
+         count_standard_met,
+         percentage_standard_not_met,
+         count_standard_not_met) %>%
+  filter(percentage_standard_exceeded != "NA",
+         count_standard_exceeded != "NA",
+         percentage_standard_met != "NA",
+         count_standard_met != "NA",
+         percentage_standard_not_met != "NA",
+         count_standard_not_met != "NA"
+         )
+write_csv(smarter_balanced_assessment_scores, 
+          "data/cleaned_data/smarter_balanced_assessment_scores.csv")
 
 ```
 
