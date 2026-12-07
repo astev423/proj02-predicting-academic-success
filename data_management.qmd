@@ -57,9 +57,7 @@ smarter_balanced_assessment_scores <- read_csv("data/raw_converted_to_csvs/smart
 ```{r}
 chronic_absenteeism <- chronic_absenteeism %>%
   filter(aggregate_level == "S", reporting_category == "TA", chronic_absenteeism_count != "*", chronic_absenteeism_rate != "*") %>%
-  mutate(district_code = as.character(district_code),
-         cds = paste(county_code, district_code, school_code, sep = "")
-         ) %>%
+  mutate(cds = paste(county_code, district_code, school_code, sep = "")) %>%
   select(cds, charter_school, chronic_absenteeism_count, chronic_absenteeism_rate)
 write_csv(chronic_absenteeism, "data/cleaned_data/chronic_absenteeism.csv")
 
@@ -67,6 +65,12 @@ english_learners <- english_learners %>%
   group_by(cds) %>%
   summarise(total_english_learners = sum(total_el))
 write_csv(english_learners, "data/cleaned_data/english_learners.csv")
+
+free_meal_poverty_data <- free_meal_poverty_data %>%
+  mutate(cds = paste(county_code, district_code, school_code, sep = ""), percent_eligible_frpm_k_12 = percent_percent_eligible_frpm_k_12) %>%
+  select(cds, school_type, enrollment_k_12, frpm_count_k_12, percent_eligible_frpm_k_12)
+write_csv(free_meal_poverty_data, "data/cleaned_data/free_meal_poverty_data.csv")
+
 ```
 
 ```{r}
