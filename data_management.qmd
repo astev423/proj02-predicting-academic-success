@@ -16,22 +16,6 @@ library(janitor)
 
 ```{r}
 #| warning: false
-math_assessment_scores <- read_excel("data/academic_math_indicator_accountability.xlsx")
-math_assessment_scores <- clean_names(math_assessment_scores)
-write_csv(math_assessment_scores, "data/raw_converted_to_csvs/math_assessment_scores.csv")
-
-smarter_balanced_assessment_scores <- read_delim("data/smarter_balanced_assessment_all_students.txt", delim = "^")
-smarter_balanced_assessment_scores <- clean_names(smarter_balanced_assessment_scores)
-write_csv(smarter_balanced_assessment_scores, "data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
-
-graduation_rates <- read_tsv("data/graduation_rate_24-25.txt")
-graduation_rates <- clean_names(graduation_rates)
-write_csv(graduation_rates, "data/raw_converted_to_csvs/graduation_rates.csv")
-
-free_meal_poverty_data <- read_excel("data/free-reduce-meals-poverty-2425.xlsx", sheet = 2, skip = 1) # Title row gets treated as column, so skip it
-free_meal_poverty_data <- clean_names(free_meal_poverty_data)
-write_csv(free_meal_poverty_data, "data/raw_converted_to_csvs/free_meal_poverty_data.csv")
-
 chronic_absenteeism <- read_tsv("data/chronicabsenteeism25-v2.txt")
 chronic_absenteeism <- clean_names(chronic_absenteeism)
 write_csv(chronic_absenteeism, "data/raw_converted_to_csvs/chronic_absenteeism.csv")
@@ -39,20 +23,51 @@ write_csv(chronic_absenteeism, "data/raw_converted_to_csvs/chronic_absenteeism.c
 english_learners <- read_tsv("data/english_learners24-25.txt")
 english_learners <- clean_names(english_learners)
 write_csv(english_learners, "data/raw_converted_to_csvs/english_learners.csv")
+
+free_meal_poverty_data <- read_excel("data/free-reduce-meals-poverty-2425.xlsx", sheet = 2, skip = 1) # Title row gets treated as column, so skip it
+free_meal_poverty_data <- clean_names(free_meal_poverty_data)
+write_csv(free_meal_poverty_data, "data/raw_converted_to_csvs/free_meal_poverty_data.csv")
+
+graduation_rates <- read_tsv("data/graduation_rate_24-25.txt")
+graduation_rates <- clean_names(graduation_rates)
+write_csv(graduation_rates, "data/raw_converted_to_csvs/graduation_rates.csv")
+
+math_assessment_scores <- read_excel("data/academic_math_indicator_accountability.xlsx")
+math_assessment_scores <- clean_names(math_assessment_scores)
+write_csv(math_assessment_scores, "data/raw_converted_to_csvs/math_assessment_scores.csv")
+
+smarter_balanced_assessment_scores <- read_delim("data/smarter_balanced_assessment_all_students.txt", delim = "^")
+smarter_balanced_assessment_scores <- clean_names(smarter_balanced_assessment_scores)
+write_csv(smarter_balanced_assessment_scores, "data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
 ```
 
 ## Import saved CSVs if needed to avoid rerunning making them again
 
 ```{r}
-math_assessment_scores <- read_csv("data/raw_converted_to_csvs/math_assessment_scores.csv")
-smarter_balanced_assessment_scores <- read_csv("data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
-english_learners <- read_csv("data/raw_converted_to_csvs/english_learners.csv")
 chronic_absenteeism <- read_csv("data/raw_converted_to_csvs/chronic_absenteeism.csv")
+english_learners <- read_csv("data/raw_converted_to_csvs/english_learners.csv")
 free_meal_poverty_data <- read_csv("data/raw_converted_to_csvs/free_meal_poverty_data.csv")
 graduation_rates <- read_csv("data/raw_converted_to_csvs/graduation_rates.csv")
+math_assessment_scores <- read_csv("data/raw_converted_to_csvs/math_assessment_scores.csv")
+smarter_balanced_assessment_scores <- read_csv("data/raw_converted_to_csvs/smarter_balanced_assessment_scores.csv")
 ```
 
-## Make columns I need have a consistent name so they can be joined together
+## Cleaning data: remove all non school rows, create CDS code if dataset doesn't have it, and select only columns I need
+
+```{r}
+chronic_absenteeism <- chronic_absenteeism %>%
+  filter(aggregate_level == "S", reporting_category == "TA", chronic_absenteeism_count != "*", chronic_absenteeism_rate != "*") %>%
+  mutate(district_code = as.character(district_code),
+         cds = paste(county_code, district_code, school_code, sep = "")
+         ) %>%
+  select(cds, charter_school, chronic_absenteeism_count, chronic_absenteeism_rate)
+write_csv(chronic_absenteeism, "data/cleaned_data/chronic_absenteeism.csv")
+
+english_learners <- english_learners %>%
+  group_by(cds) %>%
+  summarise(total_english_learners = sum(total_el))
+write_csv(english_learners, "data/cleaned_data/english_learners.csv")
+```
 
 ```{r}
 
