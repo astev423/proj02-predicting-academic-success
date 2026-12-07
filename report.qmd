@@ -31,7 +31,7 @@ For graduation rates dataset I selected schools rows only and the reporting cate
 
 For the math assessment dataset I also selected school rows only and set studentgroup to "ALL" to get the combined count for the school. I selected currstatus and cds and filtered out any NA values for currstatus as that was the test score results and without that data the row is useless.
 
-The last dataset I cleaned was the smarter balanced assessment scores dataset. I filtered it to only schools and set the grade parameter to 13 to get the total count for all grades. I selected cds and the percentages and counts of students who exceeded, met, or didn't meet the standards for the 2 different test ids (1 = ELA, 2 = mathmatics).
+The last dataset I cleaned was the smarter balanced assessment scores dataset. I filtered it to only schools and set the grade parameter to 13 to get the total count for all grades. I selected cds and the percentages and counts of students who exceeded, met, or didn't meet the standards for the 2 different test ids (1 = ELA, 2 = mathematics). Test 1 and 2 were seperate rows for each school, so I combined them into one big row using pivot_wider() to match the other datasets that contained only one row for each school.
 
 For all the of datasets, if any of the rows contained an NA value in the columns I was interested in I dropped those rows. I did this because I only selected a few main variables from each dataset and if they were NA that row would have little to no useful data. I also filtered out many rows in every dataset because there were many rows I didn't need, such as school name, district code, etc. I only needed the unique identifier for a school and the metrics for it. I chose the variables I did because I felt like they were the most relevant to the dataset and could easily be analyzed.
 
@@ -52,6 +52,35 @@ Bivariate comparisons: how your response relates to your predictors.
 Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting.
 
 Results. The report includes at least one nicely formatted tbl_summary table and at least three plots, each explained in the text. The univariate and bivariate summaries help the reader understand the observations and the relevant relationships between variables. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
+
+```{r}
+#| message: false
+library(tidyverse)
+combine_cleaned_data <- read_csv("data/cleaned_data/combined_clean_data.csv")
+```
+
+```{r}
+combine_cleaned_data %>%
+  ggplot(aes(x = currstatus)) +
+  geom_histogram()
+```
+```{r}
+combine_cleaned_data %>%
+  summarise(distance_from_expected_test_score = mean(currstatus, na.rm = TRUE))
+```
+
+```{r}
+combine_cleaned_data %>%
+  ggplot(aes(x = currstatus, y = regular_hs_diploma_graduates_rate)) +
+  geom_point()
+```
+
+```{r}
+
+```
+
+
+Label each chart and make it look nice, along with formatted table summary, hide warnings and messages once done
 
 ## Conclusion
 

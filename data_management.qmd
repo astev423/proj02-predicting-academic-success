@@ -127,13 +127,14 @@ smarter_balanced_assessment_scores <- smarter_balanced_assessment_scores %>%
          count_standard_met,
          percentage_standard_not_met,
          count_standard_not_met) %>%
-  filter(percentage_standard_exceeded != "NA",
-         count_standard_exceeded != "NA",
-         percentage_standard_met != "NA",
-         count_standard_met != "NA",
-         percentage_standard_not_met != "NA",
-         count_standard_not_met != "NA"
-         )
+  filter(percentage_standard_exceeded != "*",
+         count_standard_exceeded != "*",
+         percentage_standard_met != "*",
+         count_standard_met != "*",
+         percentage_standard_not_met != "*",
+         count_standard_not_met != "*"
+         ) %>%
+  pivot_wider(id_cols = cds, names_from = test_id, values_from = 3:10)
 write_csv(smarter_balanced_assessment_scores, 
           "data/cleaned_data/smarter_balanced_assessment_scores.csv")
 
@@ -142,11 +143,11 @@ write_csv(smarter_balanced_assessment_scores,
 ## Join all useful columns into one data frame then save it as CSV for analysis in report
 ```{r}
 # Full join as some cds codes might be missing
-combined_clean_data <- full_join(combined_clean_data, free_meal_poverty_data)
-combined_clean_data <- full_join(combined_clean_data, free_meal_poverty_data)
-combined_clean_data <- full_join(combined_clean_data, graduation_rates)
-combined_clean_data <- full_join(combined_clean_data, math_assessment_scores)
-combined_clean_data <- full_join(combined_clean_data, smarter_balanced_assessment_scores)
+combined_clean_data <- full_join(chronic_absenteeism, english_learners, by = "cds")
+combined_clean_data <- full_join(combined_clean_data, free_meal_poverty_data, by = "cds")
+combined_clean_data <- full_join(combined_clean_data, graduation_rates, by = "cds")
+combined_clean_data <- full_join(combined_clean_data, math_assessment_scores, by = "cds")
+combined_clean_data <- full_join(combined_clean_data, smarter_balanced_assessment_scores, by = "cds")
 
 write_csv(combined_clean_data, 
           "data/cleaned_data/combined_clean_data.csv")
