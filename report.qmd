@@ -35,7 +35,7 @@ The last dataset I cleaned was the smarter balanced assessment scores dataset. I
 
 For all the of datasets, if any of the rows contained an NA value in the columns I was interested in I dropped those rows. I did this because I only selected a few main variables from each dataset and if they were NA that row would have little to no useful data. I also filtered out many rows in every dataset because there were many rows I didn't need, such as school name, district code, etc. I only needed the unique identifier for a school and the metrics for it. I chose the variables I did because I felt like they were the most relevant to the dataset and could easily be analyzed.
 
-After creating all of these cleaned datasets, I joined them all together with a full join. I used a full join because I wanted as many values as possible for each school ID. Having NA values in a column could provide useful data, like perhaps the school didn't have enough resources to report those statistics. I then saved this full cleaned dataset as a csv file so I could use it for analysis in this report.
+After creating all of these cleaned datasets, I joined them all together with a full join. I full joined specifically on the unique cds identifier to ensure that there would only be one row per school to make analysis easier. I used a full join because I wanted as many values as possible for each school ID. Having NA values in a column could provide useful data, like perhaps the school didn't have enough resources to report those statistics. I then saved this full cleaned dataset as a csv file so I could use it for analysis in this report.
 
 ## Analysis methods
 
@@ -53,10 +53,18 @@ Model: at least one model (simple linear, multiple linear, or logistic) that add
 
 Results. The report includes at least one nicely formatted tbl_summary table and at least three plots, each explained in the text. The univariate and bivariate summaries help the reader understand the observations and the relevant relationships between variables. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
 
+### Analyzing important variables (univariate summary)
+
+
 ```{r}
 #| message: false
 library(tidyverse)
+library(gtsummary)
 combine_cleaned_data <- read_csv("data/cleaned_data/combined_clean_data.csv")
+```
+
+```{r}
+
 ```
 
 ```{r}
@@ -64,6 +72,7 @@ combine_cleaned_data %>%
   ggplot(aes(x = currstatus)) +
   geom_histogram()
 ```
+
 ```{r}
 combine_cleaned_data %>%
   summarise(distance_from_expected_test_score = mean(currstatus, na.rm = TRUE))
@@ -96,11 +105,13 @@ Recommendations (~1/2 page): a prediction or recommendation for the person with 
 
 Limitations (~1/2 page): problems with the data and the methods, including reliability and validity, and what your model cannot tell us.
 
-Limitations, ethics and privacy, and AI disclosure. The limitations of the data and the analysis are thoughtfully considered, including reliability and validity, and any ideas for future work are realistic and relevant. Privacy and ethical issues in collecting the data or in the analysis are discussed, along with what was done about them.
+Limitations, ethics and privacy, and AI disclosure. The limitations of the data and the analysis are thoughtfully considered, including reliability and validity, and any ideas for future work are realistic and relevant.
+
+- many variables i didn't look at due to time and page constraints, they could provide more detailed info
 
 # Ethics and privacy
 
-Ethics and privacy (~1/2 page): privacy concerns and ethical issues in how the data were collected or how you analyzed them, and what you did about them.
+I used publicly available data for this project which meant I didn't have to worry as much about leaking sensitive information since all the information used is widely available. However, there are still several privacy concerns and ethical issues at question with the data I used. A reasonable privacy concern is that some schools can be very small and people might infer things about people from that school by looking at the data. For example, a small school in a lower class community might have near 100% of students receiving free or reduced price meals. People could then assume things about the financial situation of people from that school. But I noticed the data for a lot of the smaller schools was replaced with a "*", so I believe the California Department of Education already took steps to prevent this by not releasing a lot of information for these smaller schools. But even if there is not much of a privacy concern by collecting this data, I still believe there is a large ethical concern due to the fact these datasets involve collecting data from minors. The data is also collected involuntarily. Not everyone might feel comfortable with having their academic results or whether or not they graduated included in a dataset. But schools also need to collect data to make sure they meet requirements and to improve their abilities in the future. So there are potentially conflicting wants here. Since the data was already collected, there is not much I could do to resolve these ethical concerns. But I would encourage schools to better inform students of the data they collect about them and potentially allow students to opt out of some data collection.
 
 # AI disclosure
 
