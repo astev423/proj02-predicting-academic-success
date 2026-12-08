@@ -47,39 +47,66 @@ Analysis methods. The methods chosen are appropriate for the research question a
 ## Results
 
 Results (~5 to 7 pages): across this section, include at least one tbl_summary table, nicely formatted (not raw R output), and at least three plots, each explained in the text.
-Univariate summaries: a tbl_summary table of your variables, and histograms or bar charts of the key ones.
 Bivariate comparisons: how your response relates to your predictors.
-Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting.
-
-Results. The report includes at least one nicely formatted tbl_summary table and at least three plots, each explained in the text. The univariate and bivariate summaries help the reader understand the observations and the relevant relationships between variables. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
+Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
 
 ### Analyzing important variables (univariate summary)
-
 
 ```{r}
 #| message: false
 library(tidyverse)
 library(gtsummary)
-combine_cleaned_data <- read_csv("data/cleaned_data/combined_clean_data.csv")
+combined_cleaned_data <- read_csv("data/cleaned_data/combined_clean_data.csv")
 ```
 
-```{r}
+To start analyzing this dataset I looked at what I thought were the most important variables in the cleaned dataset. After performing a table analysis I found that 13% of the schools in the dataset were charter schools. I also found that the average percent of students who were chronically absent was 19%, 93% of high school students graduate on average, 53% of the schools in the dataset were elementary schools, on average 71% of students were eligible for free or reduced meals, the average deviation from the expectations on math scores was -49 which means that on average students performed worse than the goals of the California Department of Education, and on average 31% of students fell below expectations on an English exam while only 17% exceeded those expectations.
 
+```{r}
+tbl_summary(combined_cleaned_data, include = c(charter_school,
+                                               chronic_absenteeism_rate,
+                                               regular_hs_diploma_graduates_rate,
+                                               school_type,
+                                               percent_eligible_frpm_k_12,
+                                               currstatus,
+                                               percentage_standard_exceeded_1,
+                                               percentage_standard_not_met_1)
+            , label = list(charter_school ~ "Amount of charter schools",
+                           chronic_absenteeism_rate ~ "Average percent of
+                           students who are chronically absent",
+                           regular_hs_diploma_graduates_rate ~ "Average percent
+                           of high school students that graduate",
+                           school_type ~ "Types of schools in the dataset",
+                           percent_eligible_frpm_k_12 ~ "Percent of students
+                           eligible for free or reduced price meals",
+                           currstatus ~ "Average deviation from expected
+                           math scores (negative = worse than expected)",
+                           percentage_standard_exceeded_1 ~ "Average percent of
+                           students exceeding expectations on an English exam",
+                           percentage_standard_not_met_1 ~ "Average percent of
+                           students below expectations on an English exam"
+                           )) %>%
+  modify_caption("Statistics for the schools in the dataset")
 ```
+In the histogram graph we can see that the amount students deviate from expectations on a math test follows a normal distribution centered around -49. This means most students failed to meet the expectations. The count drops to almost 0 after +150 from expectations, while the count for after -150 is still visible. This means the extremes were much more weighted towards exceptionally bad rather than exceptionally good.  
 
 ```{r}
-combine_cleaned_data %>%
+combined_cleaned_data %>%
   ggplot(aes(x = currstatus)) +
-  geom_histogram()
+  geom_histogram() +
+  labs(
+    title = "How much students deviated from the standards on a math test",
+    x = "Deviation from standard",
+    y = "Count"
+  )
 ```
 
 ```{r}
-combine_cleaned_data %>%
+combined_cleaned_data %>%
   summarise(distance_from_expected_test_score = mean(currstatus, na.rm = TRUE))
 ```
 
 ```{r}
-combine_cleaned_data %>%
+combined_cleaned_data %>%
   ggplot(aes(x = currstatus, y = regular_hs_diploma_graduates_rate)) +
   geom_point()
 ```
