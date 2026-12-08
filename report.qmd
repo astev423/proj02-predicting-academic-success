@@ -46,7 +46,6 @@ Analysis methods. The methods chosen are appropriate for the research question a
 
 ## Results
 
-Results (~5 to 7 pages): across this section, include at least one tbl_summary table, nicely formatted (not raw R output), and at least three plots, each explained in the text.
 Bivariate comparisons: how your response relates to your predictors.
 Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
 
@@ -100,21 +99,13 @@ combined_cleaned_data %>%
   )
 ```
 
-```{r}
-combined_cleaned_data %>%
-  summarise(distance_from_expected_test_score = mean(currstatus, na.rm = TRUE))
-```
+### Analyzing predictors and how they affect response variables (bivariate)
 
 ```{r}
 combined_cleaned_data %>%
   ggplot(aes(x = currstatus, y = regular_hs_diploma_graduates_rate)) +
   geom_point()
 ```
-
-```{r}
-
-```
-
 
 Label each chart and make it look nice, along with formatted table summary, hide warnings and messages once done
 
