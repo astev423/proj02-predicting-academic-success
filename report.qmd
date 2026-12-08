@@ -46,7 +46,6 @@ Analysis methods. The methods chosen are appropriate for the research question a
 
 ## Results
 
-Bivariate comparisons: how your response relates to your predictors.
 Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
 
 ### Analyzing important variables (univariate summary)
@@ -55,12 +54,15 @@ Model: at least one model (simple linear, multiple linear, or logistic) that add
 #| message: false
 library(tidyverse)
 library(gtsummary)
+
 combined_cleaned_data <- read_csv("data/cleaned_data/combined_clean_data.csv")
 ```
 
 To start analyzing this dataset I looked at what I thought were the most important variables in the cleaned dataset. After performing a table analysis I found that 13% of the schools in the dataset were charter schools. I also found that the average percent of students who were chronically absent was 19%, 93% of high school students graduate on average, 53% of the schools in the dataset were elementary schools, on average 71% of students were eligible for free or reduced meals, the average deviation from the expectations on math scores was -49 which means that on average students performed worse than the goals of the California Department of Education, and on average 31% of students fell below expectations on an English exam while only 17% exceeded those expectations.
 
 ```{r}
+#| message: false
+#| warning: false
 tbl_summary(combined_cleaned_data, include = c(charter_school,
                                                chronic_absenteeism_rate,
                                                regular_hs_diploma_graduates_rate,
@@ -86,9 +88,12 @@ tbl_summary(combined_cleaned_data, include = c(charter_school,
                            )) %>%
   modify_caption("Statistics for the schools in the dataset")
 ```
+
 In the histogram graph we can see that the amount students deviate from expectations on a math test follows a normal distribution centered around -49. This means most students failed to meet the expectations. The count drops to almost 0 after +150 from expectations, while the count for after -150 is still visible. This means the extremes were much more weighted towards exceptionally bad rather than exceptionally good.  
 
 ```{r}
+#| message: false
+#| warning: false
 combined_cleaned_data %>%
   ggplot(aes(x = currstatus)) +
   geom_histogram() +
@@ -102,12 +107,31 @@ combined_cleaned_data %>%
 ### Analyzing predictors and how they affect response variables (bivariate)
 
 ```{r}
+#| message: false
+#| warning: false
 combined_cleaned_data %>%
-  ggplot(aes(x = currstatus, y = regular_hs_diploma_graduates_rate)) +
+  ggplot(aes(x = chronic_absenteeism_rate, y = regular_hs_diploma_graduates_rate)) +
   geom_point()
 ```
 
-Label each chart and make it look nice, along with formatted table summary, hide warnings and messages once done
+```{r}
+#| message: false
+#| warning: false
+combined_cleaned_data %>%
+  ggplot(aes(x = chronic_absenteeism_rate, y = currstatus)) +
+  geom_point()
+```
+
+```{r}
+#| message: false
+#| warning: false
+combined_cleaned_data %>%
+  ggplot(aes(x = percent_eligible_frpm_k_12, y = percentage_standard_exceeded_1)) +
+  geom_point()
+```
+
+### Creating a model based on the data
+
 
 ## Conclusion
 
@@ -135,6 +159,6 @@ I used publicly available data for this project which meant I didn't have to wor
 
 AI disclosure (a few sentences): how you used LLMs or other AI tools in this project. Compare it to your proposal’s LLM disclaimer and say what changed.
 
-I used ChatGPT initially to help brainstorm project ideas and find quality data sources and sources how help explain the datasets. I also used ChatGPT to help me understand quirks in the datasets such as titles being treated as column names in the Excel sheets and how to read the tab and carat separated datasets into R. I used ChatGPT for helping me find functions to manipulate datasets such as the paste() function to combine strings. 
+I used ChatGPT initially to help brainstorm project ideas and find quality data sources and sources how help explain the datasets. I also used ChatGPT to help me understand quirks in the datasets such as titles being treated as column names in the Excel sheets and how to read the tab and carat separated datasets into R. I used ChatGPT for helping me find and understand functions such as the paste() function to combine strings and how to customize the tbl_summary() function. 
 
 Organization and formatting. The report is neatly written and organized with clear section headers and appropriately sized figures with informative labels. Numerical results are displayed with a reasonable number of digits. Citations and links are properly formatted. There is no extraneous output, such as glimpses or unnecessary tables that aren’t crucial to your results. Warnings and messages are hidden in both versions. Both report.pdf (code hidden) and report.html (code showing) are in the repo. The main body of the PDF (everything except the appendix) is between 10 and 15 pages.
