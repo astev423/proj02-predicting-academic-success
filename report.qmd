@@ -111,8 +111,19 @@ Interpret with correlation and standard graph reading
 #| message: false
 #| warning: false
 combined_cleaned_data %>%
-  ggplot(aes(x = chronic_absenteeism_rate, y = regular_hs_diploma_graduates_rate)) +
-  geom_point()
+  ggplot(aes(x = chronic_absenteeism_rate, 
+             y = regular_hs_diploma_graduates_rate)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+  labs(
+    title = "Highschool diploma rate by how absent students were",
+    x = "Chronic absenteeism rate",
+    y = "High school diploma rate"
+  ) 
+
+cor(combined_cleaned_data$chronic_absenteeism_rate, 
+    combined_cleaned_data$regular_hs_diploma_graduates_rate,
+    use = "complete.obs")
 ```
 
 ```{r}
@@ -120,15 +131,35 @@ combined_cleaned_data %>%
 #| warning: false
 combined_cleaned_data %>%
   ggplot(aes(x = chronic_absenteeism_rate, y = currstatus)) +
-  geom_point()
+  geom_point() +
+  labs(
+    title = "Deviation from expecteted test results by how absent students were",
+    x = "Chronic absenteeism rate",
+    y = "Deviation from expected test result (negative is below expectations)"
+  ) 
+
+cor(combined_cleaned_data$chronic_absenteeism_rate, 
+    combined_cleaned_data$currstatus,
+    use = "complete.obs")
 ```
 
 ```{r}
 #| message: false
 #| warning: false
 combined_cleaned_data %>%
-  ggplot(aes(x = percent_eligible_frpm_k_12, y = percentage_standard_exceeded_1)) +
-  geom_point()
+  ggplot(aes(x = percent_eligible_frpm_k_12, 
+             y = percentage_standard_exceeded_1)) +
+  geom_point() +
+  labs(
+    title = "Percent of students exceeding expectations on the smarter balanced
+    ELA exam by percent eligible for free or reduced price meals",
+    x = "Percent eligible for free or reduced price meals",
+    y = "Percent of students exceeding expectations"
+  ) 
+
+cor(combined_cleaned_data$percent_eligible_frpm_k_12, 
+    combined_cleaned_data$percentage_standard_exceeded_1,
+    use = "complete.obs")
 ```
 
 ### Creating a model based on the data
@@ -138,7 +169,8 @@ Model: at least one model (simple linear, multiple linear, or logistic) that add
 ```{r}
 combined_data_fit <- linear_reg() |>
   set_engine("lm") |>
-  fit(percentage_standard_exceeded_1 ~ chronic_absenteeism_rate + percent_eligible_frpm_k_12, data = combined_cleaned_data)
+  fit(percentage_standard_exceeded_1 ~ chronic_absenteeism_rate + 
+        percent_eligible_frpm_k_12, data = combined_cleaned_data)
 tidy(combined_data_fit)
   
 glance(combined_data_fit)$adj.r.squared
@@ -171,6 +203,4 @@ I used publicly available data for this project which meant I didn't have to wor
 
 AI disclosure (a few sentences): how you used LLMs or other AI tools in this project. Compare it to your proposal’s LLM disclaimer and say what changed.
 
-I used ChatGPT initially to help brainstorm project ideas and find quality data sources and sources how help explain the datasets. I also used ChatGPT to help me understand quirks in the datasets such as titles being treated as column names in the Excel sheets and how to read the tab and carat separated datasets into R. I used ChatGPT for helping me find and understand functions such as the paste() function to combine strings and how to customize the tbl_summary() function. 
-
-Organization and formatting. The report is neatly written and organized with clear section headers and appropriately sized figures with informative labels. Numerical results are displayed with a reasonable number of digits. Citations and links are properly formatted. There is no extraneous output, such as glimpses or unnecessary tables that aren’t crucial to your results. Warnings and messages are hidden in both versions. Both report.pdf (code hidden) and report.html (code showing) are in the repo. The main body of the PDF (everything except the appendix) is between 10 and 15 pages.
+I used ChatGPT initially to help brainstorm project ideas and find quality data sources and sources how help explain the datasets. I also used ChatGPT to help me understand quirks in the datasets such as titles being treated as column names in the Excel sheets and how to read the tab and carat separated datasets into R. I used ChatGPT for helping me find and understand functions such as the paste() function to combine strings, how to customize the tbl_summary() function, and how to ignore missing values when using cor() to avoid it returning NA. Comparing it to my proposal's LLM disclaimer, I think I mostly followed it. The one area I differed was in this report I used AI to help me find relevant functions, such as the paste() function, for working with data rather than just for debugging like I said in the proposal.
