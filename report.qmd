@@ -46,13 +46,12 @@ Analysis methods. The methods chosen are appropriate for the research question a
 
 ## Results
 
-Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
-
 ### Analyzing important variables (univariate summary)
 
 ```{r}
 #| message: false
 library(tidyverse)
+library(tidymodels)
 library(gtsummary)
 
 combined_cleaned_data <- read_csv("data/cleaned_data/combined_clean_data.csv")
@@ -106,6 +105,8 @@ combined_cleaned_data %>%
 
 ### Analyzing predictors and how they affect response variables (bivariate)
 
+Interpret with correlation and standard graph reading
+
 ```{r}
 #| message: false
 #| warning: false
@@ -131,6 +132,17 @@ combined_cleaned_data %>%
 ```
 
 ### Creating a model based on the data
+
+Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
+
+```{r}
+combined_data_fit <- linear_reg() |>
+  set_engine("lm") |>
+  fit(percentage_standard_exceeded_1 ~ chronic_absenteeism_rate + percent_eligible_frpm_k_12, data = combined_cleaned_data)
+tidy(combined_data_fit)
+  
+glance(combined_data_fit)$adj.r.squared
+```
 
 
 ## Conclusion
