@@ -25,7 +25,7 @@ After the data was imported I saved each as a CSV into a separate folder to easi
 
 For the English learners dataset, each row had its own cds code and only contained school data which made things easier. The only problem was that for each school there was a varying number of rows, one for each of the languages students spoke and how many speakers there were for different grade levels. So to get the total number of English learners for each school I grouped by cds code and summed up the total English learners for each row of each group and saved that as total_english_learners and then selected that column and cds and saved that to the cleaned dataset folder. 
 
-For the poverty data I created the cds code in the same way I did with the absenteeism dataset and selected the columns cds, enrollment_k_12, frpm_count_k_12, and percent_eligible_frpm_k_12 and saved it.
+For the poverty data I created the cds code in the same way I did with the absenteeism dataset and selected the columns cds, enrollment_k_12, frpm_count_k_12, and percent_eligible_frpm_k_12. For the percent_eligible_frpm_k_12 column I needed to multiple each value by 100 since the percentage was given in a decimal, like .70 to represent 70%, rather than the percentage form that other columns were in.
 
 For graduation rates dataset I selected schools rows only and the reporting category to "TA" only for the total. I removed all * data which was NA, created a cds column, and selected number of students, graduates, and graduate rate.
 
@@ -105,7 +105,7 @@ combined_cleaned_data %>%
 
 ### Analyzing predictors and how they affect response variables (bivariate)
 
-Interpret with correlation and standard graph reading
+Looking at the scatter plot graph for chronic absenteeism rate and high school diploma rate, there is a moderately negative linear relationship between absenteeism and diploma rate (r=-0.47). Most of the schools have an absenteeism rate under 50% so the line of best fit is less accurate for data after that point. Also, the data points become much less concentrated as you increase the absenteeism rate.
 
 ```{r}
 #| message: false
@@ -114,7 +114,7 @@ combined_cleaned_data %>%
   ggplot(aes(x = chronic_absenteeism_rate, 
              y = regular_hs_diploma_graduates_rate)) +
   geom_point() +
-  geom_smooth(method = "lm")
+  geom_smooth(method = "lm") +
   labs(
     title = "Highschool diploma rate by how absent students were",
     x = "Chronic absenteeism rate",
@@ -126,12 +126,15 @@ cor(combined_cleaned_data$chronic_absenteeism_rate,
     use = "complete.obs")
 ```
 
+Looking at the scatter plot graph for chronic absenteeism rate and deviation from expected test results, there is a strong negative linear relationship between absenteeism and deviation from expected test results (r=-0.73). A negative number here means students didn't meet expectations, 0 means met expectations, and greater than zero means exceeded expectation. Here the data appears to have a lot less scatter than the previous graph and follows the line of best fit much better, as shown by the higher r value.
+
 ```{r}
 #| message: false
 #| warning: false
 combined_cleaned_data %>%
   ggplot(aes(x = chronic_absenteeism_rate, y = currstatus)) +
   geom_point() +
+  geom_smooth(method = "lm") +
   labs(
     title = "Deviation from expecteted test results by how absent students were",
     x = "Chronic absenteeism rate",
@@ -143,6 +146,8 @@ cor(combined_cleaned_data$chronic_absenteeism_rate,
     use = "complete.obs")
 ```
 
+Looking at the scatter plot graph for students receiving free or reduced price meals (indicator of student poverty) and the percent of students that exceeded expectations on the smarter balanced ELA exam, there is a strong negative linear relationship between students receiving free or reduced price meals and students exceeding expectations (r=-0.73). The graph here is similar to the above one, as evidenced by the very similar r value.
+
 ```{r}
 #| message: false
 #| warning: false
@@ -150,6 +155,7 @@ combined_cleaned_data %>%
   ggplot(aes(x = percent_eligible_frpm_k_12, 
              y = percentage_standard_exceeded_1)) +
   geom_point() +
+  geom_smooth(method = "lm") +
   labs(
     title = "Percent of students exceeding expectations on the smarter balanced
     ELA exam by percent eligible for free or reduced price meals",
@@ -164,7 +170,7 @@ cor(combined_cleaned_data$percent_eligible_frpm_k_12,
 
 ### Creating a model based on the data
 
-Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.
+I created a multiple linear regression model using chronic absenteeism rate and percent of students eligible for free or reduced meal prices to predict the percent of students that exceeded expectations on the smarter balanced ELA exam. The intercept for this model is 50.7, which means schools with a 0% chronic absenteeism rate and a 0% student poverty rate we can expect about 50% of students to exceed expectations on the smarter balanced ELA exam. Based on the graphs, there is actually a good amount of data for schools with 0% chronic absenteeism and 0% student poverty so I think this interpretation is not extrapolation and makes logical sense. The estimate for chronic absenteeism rate is -0.28 which means for every 1% increase in the chronic absenteeism rate we expect 0.28 percentage points fewer of students to exceed expectations on the smarter balanced ELA exam holding all other variables constant, on average. The estimate for percent of students eligible for free or reduced price meals is -0.36 which means for every 1% increase in the rate of students receiving free or reduced price meals we expect 0.36 percentage points fewer of students to exceed expectations on the smarter balanced ELA exam holding all other variables constant, on average. The adjusted R-squared of this model is 0.60, which is fairly strong. 
 
 ```{r}
 combined_data_fit <- linear_reg() |>
