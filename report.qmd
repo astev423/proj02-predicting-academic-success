@@ -192,11 +192,13 @@ glance(combined_data_fit)$adj.r.squared
 
 Conclusion (~1/2 page): what you found, and your answer to the research question.
 
-Conclusion and recommendations. The conclusion clearly answers the research question and does not overreach. The prediction or recommendation is clearly stated, follows from the analysis, and acknowledges its uncertainty. The results are put into the larger context of the problem.
+Based on my results, I conclude that both absenteeism rate and student poverty are heavy indicators of academic success. The more you increase either, the worse academic outcomes tend to be, on average. The linear regression line on absenteeism rate and exam results had a very strong negative correlation of -0.73, and the linear regression line on student poverty and exam results also had a very strong negative correlation of -0.73. The effect of absenteeism on graduation rates was noticeably less strong, having a correlation of only -0.47. Perhaps this is because schools with higher absenteeism rates have lower standards for their students and thus graduation is easier to achieve. Even though the relationship was less strong, a correlation of -0.47 still indicates some relationship, so I believe this graph also supports the idea that worse absenteeism rates are correlated with worse graduation rates. My linear regression model shows that both absenteeism rate and student poverty have a significant impact on exam results. But since the slope for student poverty is further from 0 it indicates that student poverty is an even bigger indicator of academic success than absenteeism rate.
 
 ## Recommendations
 
 Recommendations (~1/2 page): a prediction or recommendation for the person with the problem, based on your results, and how certain you are of it.
+
+Based on my results, I recommend schools attempt to lower both the effects of student poverty and the rate of absenteeism. One way I think the effects of student poverty could be reduced is by providing additional aid to students from lower income families. For example, perhaps students living in poverty don't have access to a reliable internet connection or computers at home to study. The school could help those students by providing them access to library computers before or after school where those students could study and complete their work. For chronically absent students, schools should work with parents to help address the conditions that cause these students to constantly miss class. Due to the high correlation values between absenteeism, poverty, and academic success, I am fairly confident that improving reducing absenteeism rates and student poverty would improve academic outcomes. But I am not sure how effective my recommendations for reducing these things would be. I would need to review or conduct research into these factors to better address them.
 
 # Limitations
 
