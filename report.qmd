@@ -13,7 +13,7 @@ Education is incredibly important for the individual and society as a whole. Peo
 
 ## Data source
 
-I gathered several datasets from the [California Department of Education's downloadable data files](https://www.cde.ca.gov/ds/ad/downloadabledata.asp). The data from this website is collected by public schools across California and then [reported to the California Department of Education](https://www.cde.ca.gov/ds/ad/aedo.asp). This data is collected for reasons such as deciding school funding, staffing needs, and  ensuring schools follow policies. To gather the data, I clicked on the links for categories I was interested in, such as graduation and drop out rates, and downloaded the dataset in that category for the year 2024-2025. The categories of datasets I chose to download for this project were "Absenteeism", "Academic Mathematics Indicator" in "Accountability", "Assessment", "Englisher Learners", "Free or Reduced-Price Meal (Student Poverty)", and "Graduate and Dropout". 
+I gathered several datasets from the [California Department of Education's downloadable data files](https://www.cde.ca.gov/ds/ad/downloadabledata.asp). The data from this website is collected by public schools across California and then [reported to the California Department of Education](https://www.cde.ca.gov/ds/ad/aedo.asp). This data is collected for reasons such as deciding school funding, staffing needs, and  ensuring schools follow policies. To gather the data, I clicked on the links for categories I was interested in, such as graduation and drop out rates, and downloaded the dataset in that category for the year 2024-2025. The categories of datasets I chose to download for this project were "Absenteeism", "Academic Mathematics Indicator" in "Accountability", "Assessment", "Englisher Learners", "Free or Reduced-Price Meal (Student Poverty)", and "Graduate and Dropout". The Academic Mathematics Indicator is a [dataset based on results](https://www.cde.ca.gov/ta/ac/cm/fsems.asp) from the Smarter Balanced Summative assessment or the California Alternate Assessment for math. The data from the Assessment category is a based on results from the Smarter Balanced Summative assessment for ELA and math.
 
 In each of the above datasets a row represents a particular county, district, or specific school for a given year. Sometimes there are several rows for the same school to represent different groups of people at that school, such as different ethnicity of students. The records for specific schools, which I will be using, are given after the county and district rows. The county and district rows do not contain any value for the school name column so they can easily be filtered out to get to the individual school data which. The row is made up of identifiers for the county, district, and then specific school for that district. After those identifiers, the relevant data is given for each school for that year. For example, in the dataset on chronic absenteeism after the identifiers the chronic absentee count and rate is given, and in the dataset on graduation and dropouts the rate and count of graduation and dropouts are given for each school in a given year. 
 
@@ -39,10 +39,13 @@ After creating all of these cleaned datasets, I joined them all together with a 
 
 ## Analysis methods
 
-Analysis methods (~1 page): the methods you chose, and why they are appropriate for your research question and your variables. You may use methods from other classes, but you must document and explain each one clearly.
+Before creating any graphs I took a deeper look into some of the statistics of the individuals variables that make up my cleaned dataset using tbl_summary(). I took a look at the percentages of things like schools that were charter schools, absenteeism rate by school, and also how students performed on standardized exams. While examining these statistics I looked for anything that caught my eye and that should be investigated further in the form of graphs. 
 
-Analysis methods. The methods chosen are appropriate for the research question and the types of variables, and the report explains why. Any method from outside this class is documented and explained clearly.
+One statistic that stood out to me a a lot was the deviation of expected math scores on the SBSA or CAA math exam. Since the number was -49, that meant on average students were consistently under performing expectations. I wanted to investigate this further so I made a histogram since the deviation was a quantitative variable. The histogram helped confirm and provide more context for the result in my table.
 
+Next, I wanted to see how two different variables relate to each other. One thing I assumed was that the more absent students were the worse they tended to perform. So I put that to the test by making a scatter plot where I high school diploma rate as a function of absenteeism rate. I used a scatter plot since both variables were quantitative and I could fit a linear regression line to show the overall pattern. The slope of the linear regression line would provide great info on to whether there is a significant relationship between absenteeism and graduation rate. I also created another scatter plot where I plot deviation from expected standardized math exam result as a function of absenteeism rate. I created this plot following the same logic as above. I mainly wanted to see if the relationship between exam results and absenteeism was also strong like the rate between absenteeism and graduation rate. The last graph I created was a scatter plot where I plot percent of students exceeding expectations on the SBSA ELA exam as a function of student poverty. I used a scatter plot and a line of best fit here since both variables were quantitative and the line of best fit would help show the relationship between the variables. I created all of these graphs as I wanted to examine the factors that relate to academic success, and graduation rate and exam scores are both great indicators of how successful people are academically.
+
+Finally, I created a multiple linear regression model using absenteeism rate and poverty rate to predict how students did on a standardized exam. The reason I chose multiple linear regression was the slopes for the different variables would show which one has a more significant impact on academic success. For example, if the slope of poverty rate is near 0, while the slope of absenteeism rate is 100, that indicates absenteeism rate is a much stronger predictor of academic success than poverty rate.
 
 ## Results
 
@@ -57,7 +60,7 @@ library(gtsummary)
 combined_cleaned_data <- read_csv("data/cleaned_data/combined_clean_data.csv")
 ```
 
-To start analyzing this dataset I looked at what I thought were the most important variables in the cleaned dataset. After performing a table analysis I found that 13% of the schools in the dataset were charter schools. I also found that the average percent of students who were chronically absent was 19%, 93% of high school students graduate on average, 53% of the schools in the dataset were elementary schools, on average 71% of students were eligible for free or reduced meals, the average deviation from the expectations on math scores was -49 which means that on average students performed worse than the goals of the California Department of Education, and on average 31% of students fell below expectations on an English exam while only 17% exceeded those expectations.
+To start analyzing this dataset I looked at what I thought were the most important variables in the cleaned dataset. After performing a table analysis I found that 13% of the schools in the dataset were charter schools. I also found that the average percent of students who were chronically absent was 19%, 93% of high school students graduate on average, 53% of the schools in the dataset were elementary schools, on average 71% of students were eligible for free or reduced meals, the average deviation from the expectations on math scores on the SBSA or CAA mat was -49 which means that on average students performed worse than the goals of the California Department of Education, and on average 31% of students fell below expectations on the SBSA English exam while only 17% exceeded those expectations.
 
 ```{r}
 #| message: false
@@ -79,11 +82,11 @@ tbl_summary(combined_cleaned_data, include = c(charter_school,
                            percent_eligible_frpm_k_12 ~ "Percent of students
                            eligible for free or reduced price meals",
                            currstatus ~ "Average deviation from expected
-                           math scores (negative = worse than expected)",
+                           math scores on SBSA or CAA (negative = worse than expected)",
                            percentage_standard_exceeded_1 ~ "Average percent of
-                           students exceeding expectations on an English exam",
+                           students exceeding expectations on the SBSA English exam",
                            percentage_standard_not_met_1 ~ "Average percent of
-                           students below expectations on an English exam"
+                           students below expectations on the SBSA English exam"
                            )) %>%
   modify_caption("Statistics for the schools in the dataset")
 ```
@@ -97,7 +100,8 @@ combined_cleaned_data %>%
   ggplot(aes(x = currstatus)) +
   geom_histogram() +
   labs(
-    title = "How much students deviated from the standards on a math test",
+    title = "How much students deviated from the standards on a the SBSA or CAA 
+            math exam",
     x = "Deviation from standard",
     y = "Count"
   )
@@ -136,7 +140,8 @@ combined_cleaned_data %>%
   geom_point() +
   geom_smooth(method = "lm") +
   labs(
-    title = "Deviation from expecteted test results by how absent students were",
+    title = "Deviation from expected SBSA or CAA math exam results by how 
+            absent students were",
     x = "Chronic absenteeism rate",
     y = "Deviation from expected test result (negative is below expectations)"
   ) 
@@ -157,7 +162,7 @@ combined_cleaned_data %>%
   geom_point() +
   geom_smooth(method = "lm") +
   labs(
-    title = "Percent of students exceeding expectations on the smarter balanced
+    title = "Percent of students exceeding expectations on the SBSA
     ELA exam by percent eligible for free or reduced price meals",
     x = "Percent eligible for free or reduced price meals",
     y = "Percent of students exceeding expectations"
@@ -206,7 +211,5 @@ Limitations, ethics and privacy, and AI disclosure. The limitations of the data 
 I used publicly available data for this project which meant I didn't have to worry as much about leaking sensitive information since all the information used is widely available. However, there are still several privacy concerns and ethical issues at question with the data I used. A reasonable privacy concern is that some schools can be very small and people might infer things about people from that school by looking at the data. For example, a small school in a lower class community might have near 100% of students receiving free or reduced price meals. People could then assume things about the financial situation of people from that school. But I noticed the data for a lot of the smaller schools was replaced with a "*", so I believe the California Department of Education already took steps to prevent this by not releasing a lot of information for these smaller schools. But even if there is not much of a privacy concern by collecting this data, I still believe there is a large ethical concern due to the fact these datasets involve collecting data from minors. The data is also collected involuntarily. Not everyone might feel comfortable with having their academic results or whether or not they graduated included in a dataset. But schools also need to collect data to make sure they meet requirements and to improve their abilities in the future. So there are potentially conflicting wants here. Since the data was already collected, there is not much I could do to resolve these ethical concerns. But I would encourage schools to better inform students of the data they collect about them and potentially allow students to opt out of some data collection.
 
 # AI disclosure
-
-AI disclosure (a few sentences): how you used LLMs or other AI tools in this project. Compare it to your proposal’s LLM disclaimer and say what changed.
 
 I used ChatGPT initially to help brainstorm project ideas and find quality data sources and sources how help explain the datasets. I also used ChatGPT to help me understand quirks in the datasets such as titles being treated as column names in the Excel sheets and how to read the tab and carat separated datasets into R. I used ChatGPT for helping me find and understand functions such as the paste() function to combine strings, how to customize the tbl_summary() function, and how to ignore missing values when using cor() to avoid it returning NA. Comparing it to my proposal's LLM disclaimer, I think I mostly followed it. The one area I differed was in this report I used AI to help me find relevant functions, such as the paste() function, for working with data rather than just for debugging like I said in the proposal.
