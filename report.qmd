@@ -81,8 +81,8 @@ tbl_summary(combined_cleaned_data, include = c(charter_school,
                            school_type ~ "Types of schools in the dataset",
                            percent_eligible_frpm_k_12 ~ "Percent of students
                            eligible for free or reduced price meals",
-                           currstatus ~ "Average deviation from expected
-                           math scores on SBSA or CAA (negative = worse than expected)",
+                           currstatus ~ "Deviation from expected
+                           math scores on the SBSA or CAA (positive = better)",
                            percentage_standard_exceeded_1 ~ "Average percent of
                            students exceeding expectations on the SBSA English exam",
                            percentage_standard_not_met_1 ~ "Average percent of
@@ -100,8 +100,8 @@ combined_cleaned_data %>%
   ggplot(aes(x = currstatus)) +
   geom_histogram() +
   labs(
-    title = "How much students deviated from the standards on a the SBSA or CAA 
-            math exam",
+    title = "How much students deviated from the standards on the 
+    SBSA or CAA math exam",
     x = "Deviation from standard",
     y = "Count"
   )
@@ -190,23 +190,15 @@ glance(combined_data_fit)$adj.r.squared
 
 ## Conclusion
 
-Conclusion (~1/2 page): what you found, and your answer to the research question.
-
 Based on my results, I conclude that both absenteeism rate and student poverty are heavy indicators of academic success. The more you increase either, the worse academic outcomes tend to be, on average. The linear regression line on absenteeism rate and exam results had a very strong negative correlation of -0.73, and the linear regression line on student poverty and exam results also had a very strong negative correlation of -0.73. The effect of absenteeism on graduation rates was noticeably less strong, having a correlation of only -0.47. Perhaps this is because schools with higher absenteeism rates have lower standards for their students and thus graduation is easier to achieve. Even though the relationship was less strong, a correlation of -0.47 still indicates some relationship, so I believe this graph also supports the idea that worse absenteeism rates are correlated with worse graduation rates. My linear regression model shows that both absenteeism rate and student poverty have a significant impact on exam results. But since the slope for student poverty is further from 0 it indicates that student poverty is an even bigger indicator of academic success than absenteeism rate.
 
 ## Recommendations
-
-Recommendations (~1/2 page): a prediction or recommendation for the person with the problem, based on your results, and how certain you are of it.
 
 Based on my results, I recommend schools attempt to lower both the effects of student poverty and the rate of absenteeism. One way I think the effects of student poverty could be reduced is by providing additional aid to students from lower income families. For example, perhaps students living in poverty don't have access to a reliable internet connection or computers at home to study. The school could help those students by providing them access to library computers before or after school where those students could study and complete their work. For chronically absent students, schools should work with parents to help address the conditions that cause these students to constantly miss class. Due to the high correlation values between absenteeism, poverty, and academic success, I am fairly confident that improving reducing absenteeism rates and student poverty would improve academic outcomes. But I am not sure how effective my recommendations for reducing these things would be. I would need to review or conduct research into these factors to better address them.
 
 # Limitations
 
-Limitations (~1/2 page): problems with the data and the methods, including reliability and validity, and what your model cannot tell us.
-
-Limitations, ethics and privacy, and AI disclosure. The limitations of the data and the analysis are thoughtfully considered, including reliability and validity, and any ideas for future work are realistic and relevant.
-
-- many variables i didn't look at due to time and page constraints, they could provide more detailed info
+One limitation of this study is that due to page and time constraints, I couldn't analyze more variables against more academic success metrics. I think a lot of these variables could be compared against each other in more detail to extract better conclusions. For example, perhaps poverty rate affects absenteeism which could mean an interaction effects model would be more useful here. The datasets used also present several limitations due to the datasets having varying amounts of rows. Most of the datasets I used have around 9700 rows once cleaned, but that dataset on graduation rates only has 2309 rows. This might explain the worse r value for the linear regression model on using graduation rates. That dataset might have less rows due to certain schools withholding that information for privacy. Those rows being missing for a reason rather than completely at random means there could be significant patterns the model misses. Finally, my model has an adjusted r squared of about 0.60 and my linear regression lines have a r of about -0.73 which means the two variables I looked at still do not explain a decent amount of the variation within the data, so there are likely many more variables affecting the outcomes here. 
 
 # Ethics and privacy
 

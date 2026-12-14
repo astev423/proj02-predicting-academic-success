@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -76,48 +111,818 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="data-source" class="level2">
 <h2 class="anchored" data-anchor-id="data-source">Data source</h2>
-<p>I gathered several datasets from the <a href="https://www.cde.ca.gov/ds/ad/downloadabledata.asp">California Department of Education’s downloadable data files</a>. The data from this website is collected by public schools across California and then <a href="https://www.cde.ca.gov/ds/ad/aedo.asp">reported to the California Department of Education</a>. This data is collected for reasons such as deciding school funding, staffing needs, and ensuring schools follow policies. To gather the data, I clicked on the links for categories I was interested in, such as graduation and drop out rates, and downloaded the dataset in that category for the year 2024-2025. The categories of datasets I chose to download for this project were “Absenteeism”, “Academic Mathematics Indicator” in “Accountability”, “Assessment”, “Englisher Learners”, “Free or Reduced-Price Meal (Student Poverty)”, and “Graduate and Dropout”.</p>
-<p>In each of the above datasets a row represents a particular county, district, or specific school for a given year. The records for specific schools, which I will be using, are given after the county and district rows. The county and district rows do not contain any value for the school name column so they can easily be filtered out to get to the individual school data which. The row is made up of identifiers for the county, district, and then specific school for that district. After those identifiers, the relevant data is given for each school for that year. For example, in the dataset on chronic absenteeism after the identifiers the chronic absentee count and rate is given, and in the dataset on graduation and dropouts the rate and count of graduation and dropouts are given for each school in a given year.</p>
+<p>I gathered several datasets from the <a href="https://www.cde.ca.gov/ds/ad/downloadabledata.asp">California Department of Education’s downloadable data files</a>. The data from this website is collected by public schools across California and then <a href="https://www.cde.ca.gov/ds/ad/aedo.asp">reported to the California Department of Education</a>. This data is collected for reasons such as deciding school funding, staffing needs, and ensuring schools follow policies. To gather the data, I clicked on the links for categories I was interested in, such as graduation and drop out rates, and downloaded the dataset in that category for the year 2024-2025. The categories of datasets I chose to download for this project were “Absenteeism”, “Academic Mathematics Indicator” in “Accountability”, “Assessment”, “Englisher Learners”, “Free or Reduced-Price Meal (Student Poverty)”, and “Graduate and Dropout”. The Academic Mathematics Indicator is a <a href="https://www.cde.ca.gov/ta/ac/cm/fsems.asp">dataset based on results</a> from the Smarter Balanced Summative assessment or the California Alternate Assessment for math. The data from the Assessment category is a based on results from the Smarter Balanced Summative assessment for ELA and math.</p>
+<p>In each of the above datasets a row represents a particular county, district, or specific school for a given year. Sometimes there are several rows for the same school to represent different groups of people at that school, such as different ethnicity of students. The records for specific schools, which I will be using, are given after the county and district rows. The county and district rows do not contain any value for the school name column so they can easily be filtered out to get to the individual school data which. The row is made up of identifiers for the county, district, and then specific school for that district. After those identifiers, the relevant data is given for each school for that year. For example, in the dataset on chronic absenteeism after the identifiers the chronic absentee count and rate is given, and in the dataset on graduation and dropouts the rate and count of graduation and dropouts are given for each school in a given year.</p>
 </section>
 <section id="data-preparation" class="level2">
 <h2 class="anchored" data-anchor-id="data-preparation">Data preparation</h2>
-<p>Data preparation (~1 to 2 pages): what you did to get the data ready for analysis, and why. For example, which datasets you joined, which variable you needed and how you calculated it, which rows you filtered out and why, and how you handled missing values.</p>
-<p>Data preparation. The steps taken to prepare the data are clearly described, including the decisions made along the way and why (joins, new variables and how they were calculated, filtered rows, handling of missing values). Variables needed to follow the report are concisely defined, and the code matches what the text says.</p>
-<p>After downloading all the data from the categories described above for the year 2024-2025 I then looked at the raw data file to see what I was working with. The raw data came the forms of carat and tab separated files and Excel sheets. Since the datasets were all in different formats the first thing I needed to do was to convert them to a consistent format. I chose to convert them to CSV because that was the file format I was most familiar with. Before using any R functions I opened the raw data files in a spreadsheet viewer just in case the layout was unexpected. The datasets on graduation rate, absenteeism, and English learners were all in tab separated format. This format is similar to CSV but uses tabs instead of commas, so it was easy to import these into R using the read_tsv() function</p>
+<p>After downloading all the data from the categories described above for the year 2024-2025 I then looked at the raw data file to see what I was working with. The raw data came the forms of carat and tab separated files and Excel sheets. Since the datasets were all in different formats the first thing I needed to do was to convert them to a consistent format. I chose to convert them to CSV because that was the file format I was most familiar with. Before using any R functions I opened the raw data files in a spreadsheet viewer just in case the layout was unexpected. The datasets on graduation rate, absenteeism, and English learners were all in tab separated format. This format is similar to CSV but uses tabs instead of commas, so it was easy to import these into R using the read_tsv() function. The dataset on the smarter balanced assessment scores was also like a CSV but used carats instead of commas. To read this I used read_delim() and used the carat (^) character as the deliminator. The math assessment scores and poverty datasets were both Excel sheets so I imported them using read_excel(). The data for student poverty was on page 2 of the Excel sheet so I set the sheet parameter equal to 2 and set the skip parameter equal to one to prevent the title from being treated as a column. On all of the datasets I imported I used the clean_names() function as the names were in various formats and I wanted each column name to be in snake case format.</p>
+<p>After the data was imported I saved each as a CSV into a separate folder to easily view each one in detail. Some datasets only included rows for schools, while the datasets on absenteeism, graduation rate, math assessment scores, and smarter balanced assessment scores included rows for county and districts. So the first step I took was to clean up each dataset one by one. I started with the absenteeism dataset and first filtered the dataset to only include school rows (aggregate_level == “S”) and the total counts for all student groups (reporting_category == “TA”). Some absenteeism rates were NA, which were represented by the * character, so I filtered those rows out as well. I then made a cds variable by combining the codes for the country, district, and school. Finally, I selected the columns cds, chronic_absenteeism_count and chronic_absenteeism_rate and saved that cleaned dataset into its own folder.</p>
+<p>For the English learners dataset, each row had its own cds code and only contained school data which made things easier. The only problem was that for each school there was a varying number of rows, one for each of the languages students spoke and how many speakers there were for different grade levels. So to get the total number of English learners for each school I grouped by cds code and summed up the total English learners for each row of each group and saved that as total_english_learners and then selected that column and cds and saved that to the cleaned dataset folder.</p>
+<p>For the poverty data I created the cds code in the same way I did with the absenteeism dataset and selected the columns cds, enrollment_k_12, frpm_count_k_12, and percent_eligible_frpm_k_12. For the percent_eligible_frpm_k_12 column I needed to multiple each value by 100 since the percentage was given in a decimal, like .70 to represent 70%, rather than the percentage form that other columns were in.</p>
+<p>For graduation rates dataset I selected schools rows only and the reporting category to “TA” only for the total. I removed all * data which was NA, created a cds column, and selected number of students, graduates, and graduate rate.</p>
+<p>For the math assessment dataset I also selected school rows only and set studentgroup to “ALL” to get the combined count for the school. I selected currstatus and cds and filtered out any NA values for currstatus as that was the test score results and without that data the row is useless.</p>
+<p>The last dataset I cleaned was the smarter balanced assessment scores dataset. I filtered it to only schools and set the grade parameter to 13 to get the total count for all grades. I selected cds and the percentages and counts of students who exceeded, met, or didn’t meet the standards for the 2 different test ids (1 = ELA, 2 = mathematics). Test 1 and 2 were seperate rows for each school, so I combined them into one big row using pivot_wider() to match the other datasets that contained only one row for each school.</p>
+<p>For all the of datasets, if any of the rows contained an NA value in the columns I was interested in I dropped those rows. I did this because I only selected a few main variables from each dataset and if they were NA that row would have little to no useful data. I also filtered out many rows in every dataset because there were many rows I didn’t need, such as school name, district code, etc. I only needed the unique identifier for a school and the metrics for it. I chose the variables I did because I felt like they were the most relevant to the dataset and could easily be analyzed.</p>
+<p>After creating all of these cleaned datasets, I joined them all together with a full join. I full joined specifically on the unique cds identifier to ensure that there would only be one row per school to make analysis easier. I used a full join because I wanted as many values as possible for each school ID. Having NA values in a column could provide useful data, like perhaps the school didn’t have enough resources to report those statistics. I then saved this full cleaned dataset as a csv file so I could use it for analysis in this report.</p>
 </section>
 <section id="analysis-methods" class="level2">
 <h2 class="anchored" data-anchor-id="analysis-methods">Analysis methods</h2>
-<p>Analysis methods (~1 page): the methods you chose, and why they are appropriate for your research question and your variables. You may use methods from other classes, but you must document and explain each one clearly.</p>
-<p>Analysis methods. The methods chosen are appropriate for the research question and the types of variables, and the report explains why. Any method from outside this class is documented and explained clearly.</p>
+<p>Before creating any graphs I took a deeper look into some of the statistics of the individuals variables that make up my cleaned dataset using tbl_summary(). I took a look at the percentages of things like schools that were charter schools, absenteeism rate by school, and also how students performed on standardized exams. While examining these statistics I looked for anything that caught my eye and that should be investigated further in the form of graphs.</p>
+<p>One statistic that stood out to me a a lot was the deviation of expected math scores on the SBSA or CAA math exam. Since the number was -49, that meant on average students were consistently under performing expectations. I wanted to investigate this further so I made a histogram since the deviation was a quantitative variable. The histogram helped confirm and provide more context for the result in my table.</p>
+<p>Next, I wanted to see how two different variables relate to each other. One thing I assumed was that the more absent students were the worse they tended to perform. So I put that to the test by making a scatter plot where I high school diploma rate as a function of absenteeism rate. I used a scatter plot since both variables were quantitative and I could fit a linear regression line to show the overall pattern. The slope of the linear regression line would provide great info on to whether there is a significant relationship between absenteeism and graduation rate. I also created another scatter plot where I plot deviation from expected standardized math exam result as a function of absenteeism rate. I created this plot following the same logic as above. I mainly wanted to see if the relationship between exam results and absenteeism was also strong like the rate between absenteeism and graduation rate. The last graph I created was a scatter plot where I plot percent of students exceeding expectations on the SBSA ELA exam as a function of student poverty. I used a scatter plot and a line of best fit here since both variables were quantitative and the line of best fit would help show the relationship between the variables. I created all of these graphs as I wanted to examine the factors that relate to academic success, and graduation rate and exam scores are both great indicators of how successful people are academically.</p>
+<p>Finally, I created a multiple linear regression model using absenteeism rate and poverty rate to predict how students did on a standardized exam. The reason I chose multiple linear regression was the slopes for the different variables would show which one has a more significant impact on academic success. For example, if the slope of poverty rate is near 0, while the slope of absenteeism rate is 100, that indicates absenteeism rate is a much stronger predictor of academic success than poverty rate.</p>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
-<p>Results (~5 to 7 pages): across this section, include at least one tbl_summary table, nicely formatted (not raw R output), and at least three plots, each explained in the text. Univariate summaries: a tbl_summary table of your variables, and histograms or bar charts of the key ones. Bivariate comparisons: how your response relates to your predictors. Model: at least one model (simple linear, multiple linear, or logistic) that addresses your research question. Interpret the results, and evaluate how well the model fits, for example with R-squared, residual plots, or performance on data you held out from fitting.</p>
-<p>Results. The report includes at least one nicely formatted tbl_summary table and at least three plots, each explained in the text. The univariate and bivariate summaries help the reader understand the observations and the relevant relationships between variables. The model addresses the research question, its results are interpreted correctly in context, and how well it fits is evaluated and honestly reported. Interpretations support the key findings, rather than listing the interpretation of every number or plot.</p>
+<section id="analyzing-important-variables-univariate-summary" class="level3">
+<h3 class="anchored" data-anchor-id="analyzing-important-variables-univariate-summary">Analyzing important variables (univariate summary)</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidymodels)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>combined_cleaned_data <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/cleaned_data/combined_clean_data.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To start analyzing this dataset I looked at what I thought were the most important variables in the cleaned dataset. After performing a table analysis I found that 13% of the schools in the dataset were charter schools. I also found that the average percent of students who were chronically absent was 19%, 93% of high school students graduate on average, 53% of the schools in the dataset were elementary schools, on average 71% of students were eligible for free or reduced meals, the average deviation from the expectations on math scores on the SBSA or CAA mat was -49 which means that on average students performed worse than the goals of the California Department of Education, and on average 31% of students fell below expectations on the SBSA English exam while only 17% exceeded those expectations.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tbl_summary</span>(combined_cleaned_data, <span class="at">include =</span> <span class="fu">c</span>(charter_school,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                                               chronic_absenteeism_rate,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                                               regular_hs_diploma_graduates_rate,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                                               school_type,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                                               percent_eligible_frpm_k_12,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>                                               currstatus,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                                               percentage_standard_exceeded_1,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                                               percentage_standard_not_met_1)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>            , <span class="at">label =</span> <span class="fu">list</span>(charter_school <span class="sc">~</span> <span class="st">"Amount of charter schools"</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                           chronic_absenteeism_rate <span class="sc">~</span> <span class="st">"Average percent of</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="st">                           students who are chronically absent"</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>                           regular_hs_diploma_graduates_rate <span class="sc">~</span> <span class="st">"Average percent</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="st">                           of high school students that graduate"</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                           school_type <span class="sc">~</span> <span class="st">"Types of schools in the dataset"</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>                           percent_eligible_frpm_k_12 <span class="sc">~</span> <span class="st">"Percent of students</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="st">                           eligible for free or reduced price meals"</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>                           currstatus <span class="sc">~</span> <span class="st">"Deviation from expected</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="st">                           math scores on the SBSA or CAA (positive = better)"</span>,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>                           percentage_standard_exceeded_1 <span class="sc">~</span> <span class="st">"Average percent of</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="st">                           students exceeding expectations on the SBSA English exam"</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>                           percentage_standard_not_met_1 <span class="sc">~</span> <span class="st">"Average percent of</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="st">                           students below expectations on the SBSA English exam"</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>                           )) <span class="sc">%&gt;%</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">modify_caption</span>(<span class="st">"Statistics for the schools in the dataset"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="klofsgmzlu" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#klofsgmzlu table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#klofsgmzlu thead, #klofsgmzlu tbody, #klofsgmzlu tfoot, #klofsgmzlu tr, #klofsgmzlu td, #klofsgmzlu th {
+  border-style: none;
+}
+
+#klofsgmzlu p {
+  margin: 0;
+  padding: 0;
+}
+
+#klofsgmzlu .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#klofsgmzlu .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#klofsgmzlu .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#klofsgmzlu .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#klofsgmzlu .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#klofsgmzlu .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#klofsgmzlu .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#klofsgmzlu .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#klofsgmzlu .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#klofsgmzlu .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#klofsgmzlu .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#klofsgmzlu .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#klofsgmzlu .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#klofsgmzlu .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#klofsgmzlu .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#klofsgmzlu .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#klofsgmzlu .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#klofsgmzlu .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#klofsgmzlu .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#klofsgmzlu .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#klofsgmzlu .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#klofsgmzlu .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#klofsgmzlu .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#klofsgmzlu .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#klofsgmzlu .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#klofsgmzlu .gt_left {
+  text-align: left;
+}
+
+#klofsgmzlu .gt_center {
+  text-align: center;
+}
+
+#klofsgmzlu .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#klofsgmzlu .gt_font_normal {
+  font-weight: normal;
+}
+
+#klofsgmzlu .gt_font_bold {
+  font-weight: bold;
+}
+
+#klofsgmzlu .gt_font_italic {
+  font-style: italic;
+}
+
+#klofsgmzlu .gt_super {
+  font-size: 65%;
+}
+
+#klofsgmzlu .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#klofsgmzlu .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#klofsgmzlu .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#klofsgmzlu .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#klofsgmzlu .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#klofsgmzlu .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#klofsgmzlu .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#klofsgmzlu .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#klofsgmzlu div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<caption>Statistics for the schools in the dataset</caption>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="stat_0" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>N = 10,677</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Amount of charter schools</td>
+<td class="gt_row gt_center" headers="stat_0">1,271 (13%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
+<td class="gt_row gt_center" headers="stat_0">741</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Average percent of students who are chronically absent</td>
+<td class="gt_row gt_center" headers="stat_0">19 (12, 28)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
+<td class="gt_row gt_center" headers="stat_0">741</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Average percent of high school students that graduate</td>
+<td class="gt_row gt_center" headers="stat_0">93 (81, 97)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
+<td class="gt_row gt_center" headers="stat_0">8,368</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Types of schools in the dataset</td>
+<td class="gt_row gt_center" headers="stat_0"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Alternative Schools of Choice</td>
+<td class="gt_row gt_center" headers="stat_0">333 (3.1%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Continuation High Schools</td>
+<td class="gt_row gt_center" headers="stat_0">417 (3.9%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;County Community</td>
+<td class="gt_row gt_center" headers="stat_0">72 (0.7%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;District Community Day Schools</td>
+<td class="gt_row gt_center" headers="stat_0">122 (1.2%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Elemen Schools In 1 School Dist. (Public)</td>
+<td class="gt_row gt_center" headers="stat_0">217 (2.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Elementary Schools (Public)</td>
+<td class="gt_row gt_center" headers="stat_0">5,640 (53%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;High Schools (Public)</td>
+<td class="gt_row gt_center" headers="stat_0">1,290 (12%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;High Schools In 1 School Dist. (Public)</td>
+<td class="gt_row gt_center" headers="stat_0">7 (&lt;0.1%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Intermediate/Middle Schools (Public)</td>
+<td class="gt_row gt_center" headers="stat_0">1,252 (12%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Junior High Schools (Public)</td>
+<td class="gt_row gt_center" headers="stat_0">53 (0.5%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Juvenile Court Schools</td>
+<td class="gt_row gt_center" headers="stat_0">48 (0.5%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;K-12 Schools (Public)</td>
+<td class="gt_row gt_center" headers="stat_0">372 (3.5%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;N/A</td>
+<td class="gt_row gt_center" headers="stat_0">611 (5.8%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Opportunity Schools</td>
+<td class="gt_row gt_center" headers="stat_0">17 (0.2%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Preschool</td>
+<td class="gt_row gt_center" headers="stat_0">10 (&lt;0.1%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Special Education Schools (Public)</td>
+<td class="gt_row gt_center" headers="stat_0">132 (1.2%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;State Special Schools</td>
+<td class="gt_row gt_center" headers="stat_0">3 (&lt;0.1%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
+<td class="gt_row gt_center" headers="stat_0">81</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Percent of students eligible for free or reduced price meals</td>
+<td class="gt_row gt_center" headers="stat_0">71 (43, 87)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
+<td class="gt_row gt_center" headers="stat_0">81</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Deviation from expected math scores on the SBSA or CAA (positive = better)</td>
+<td class="gt_row gt_center" headers="stat_0">-49 (-87, -7)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
+<td class="gt_row gt_center" headers="stat_0">1,226</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Average percent of students exceeding expectations on the SBSA English exam</td>
+<td class="gt_row gt_center" headers="stat_0">17 (9, 30)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
+<td class="gt_row gt_center" headers="stat_0">1,209</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Average percent of students below expectations on the SBSA English exam</td>
+<td class="gt_row gt_center" headers="stat_0">31 (18, 44)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Unknown</td>
+<td class="gt_row gt_center" headers="stat_0">1,209</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_footnotes odd">
+<td colspan="2" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> n (%); Median (Q1, Q3)</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p>In the histogram graph we can see that the amount students deviate from expectations on a math test follows a normal distribution centered around -49. This means most students failed to meet the expectations. The count drops to almost 0 after +150 from expectations, while the count for after -150 is still visible. This means the extremes were much more weighted towards exceptionally bad rather than exceptionally good.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>combined_cleaned_data <span class="sc">%&gt;%</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> currstatus)) <span class="sc">+</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"How much students deviated from the standards on the </span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="st">    SBSA or CAA math exam"</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Deviation from standard"</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Count"</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="report_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="analyzing-predictors-and-how-they-affect-response-variables-bivariate" class="level3">
+<h3 class="anchored" data-anchor-id="analyzing-predictors-and-how-they-affect-response-variables-bivariate">Analyzing predictors and how they affect response variables (bivariate)</h3>
+<p>Looking at the scatter plot graph for chronic absenteeism rate and high school diploma rate, there is a moderately negative linear relationship between absenteeism and diploma rate (r=-0.47). Most of the schools have an absenteeism rate under 50% so the line of best fit is less accurate for data after that point. Also, the data points become much less concentrated as you increase the absenteeism rate.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>combined_cleaned_data <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> chronic_absenteeism_rate, </span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">y =</span> regular_hs_diploma_graduates_rate)) <span class="sc">+</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Highschool diploma rate by how absent students were"</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Chronic absenteeism rate"</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"High school diploma rate"</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  ) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="report_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(combined_cleaned_data<span class="sc">$</span>chronic_absenteeism_rate, </span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    combined_cleaned_data<span class="sc">$</span>regular_hs_diploma_graduates_rate,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">use =</span> <span class="st">"complete.obs"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.4661491</code></pre>
+</div>
+</div>
+<p>Looking at the scatter plot graph for chronic absenteeism rate and deviation from expected test results, there is a strong negative linear relationship between absenteeism and deviation from expected test results (r=-0.73). A negative number here means students didn’t meet expectations, 0 means met expectations, and greater than zero means exceeded expectation. Here the data appears to have a lot less scatter than the previous graph and follows the line of best fit much better, as shown by the higher r value.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>combined_cleaned_data <span class="sc">%&gt;%</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> chronic_absenteeism_rate, <span class="at">y =</span> currstatus)) <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Deviation from expected SBSA or CAA math exam results by how </span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="st">            absent students were"</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Chronic absenteeism rate"</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Deviation from expected test result (negative is below expectations)"</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  ) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="report_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(combined_cleaned_data<span class="sc">$</span>chronic_absenteeism_rate, </span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    combined_cleaned_data<span class="sc">$</span>currstatus,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">use =</span> <span class="st">"complete.obs"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.7286848</code></pre>
+</div>
+</div>
+<p>Looking at the scatter plot graph for students receiving free or reduced price meals (indicator of student poverty) and the percent of students that exceeded expectations on the smarter balanced ELA exam, there is a strong negative linear relationship between students receiving free or reduced price meals and students exceeding expectations (r=-0.73). The graph here is similar to the above one, as evidenced by the very similar r value.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>combined_cleaned_data <span class="sc">%&gt;%</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> percent_eligible_frpm_k_12, </span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">y =</span> percentage_standard_exceeded_1)) <span class="sc">+</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Percent of students exceeding expectations on the SBSA</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="st">    ELA exam by percent eligible for free or reduced price meals"</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Percent eligible for free or reduced price meals"</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Percent of students exceeding expectations"</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  ) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="report_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(combined_cleaned_data<span class="sc">$</span>percent_eligible_frpm_k_12, </span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    combined_cleaned_data<span class="sc">$</span>percentage_standard_exceeded_1,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">use =</span> <span class="st">"complete.obs"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.7314307</code></pre>
+</div>
+</div>
+</section>
+<section id="creating-a-model-based-on-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="creating-a-model-based-on-the-data">Creating a model based on the data</h3>
+<p>I created a multiple linear regression model using chronic absenteeism rate and percent of students eligible for free or reduced meal prices to predict the percent of students that exceeded expectations on the smarter balanced ELA exam. The intercept for this model is 50.7, which means schools with a 0% chronic absenteeism rate and a 0% student poverty rate we can expect about 50% of students to exceed expectations on the smarter balanced ELA exam. Based on the graphs, there is actually a good amount of data for schools with 0% chronic absenteeism and 0% student poverty so I think this interpretation is not extrapolation and makes logical sense. The estimate for chronic absenteeism rate is -0.28 which means for every 1% increase in the chronic absenteeism rate we expect 0.28 percentage points fewer of students to exceed expectations on the smarter balanced ELA exam holding all other variables constant, on average. The estimate for percent of students eligible for free or reduced price meals is -0.36 which means for every 1% increase in the rate of students receiving free or reduced price meals we expect 0.36 percentage points fewer of students to exceed expectations on the smarter balanced ELA exam holding all other variables constant, on average. The adjusted R-squared of this model is 0.60, which is fairly strong.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>combined_data_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"lm"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(percentage_standard_exceeded_1 <span class="sc">~</span> chronic_absenteeism_rate <span class="sc">+</span> </span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        percent_eligible_frpm_k_12, <span class="at">data =</span> combined_cleaned_data)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(combined_data_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  term                       estimate std.error statistic   p.value
+  &lt;chr&gt;                         &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+1 (Intercept)                  50.7     0.274       185.  0        
+2 chronic_absenteeism_rate     -0.276   0.00692     -39.9 3.36e-322
+3 percent_eligible_frpm_k_12   -0.364   0.00428     -84.9 0        </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glance</span>(combined_data_fit)<span class="sc">$</span>adj.r.squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6027129</code></pre>
+</div>
+</div>
+</section>
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>Conclusion (~1/2 page): what you found, and your answer to the research question.</p>
-<p>Conclusion and recommendations. The conclusion clearly answers the research question and does not overreach. The prediction or recommendation is clearly stated, follows from the analysis, and acknowledges its uncertainty. The results are put into the larger context of the problem.</p>
+<p>Based on my results, I conclude that both absenteeism rate and student poverty are heavy indicators of academic success. The more you increase either, the worse academic outcomes tend to be, on average. The linear regression line on absenteeism rate and exam results had a very strong negative correlation of -0.73, and the linear regression line on student poverty and exam results also had a very strong negative correlation of -0.73. The effect of absenteeism on graduation rates was noticeably less strong, having a correlation of only -0.47. Perhaps this is because schools with higher absenteeism rates have lower standards for their students and thus graduation is easier to achieve. Even though the relationship was less strong, a correlation of -0.47 still indicates some relationship, so I believe this graph also supports the idea that worse absenteeism rates are correlated with worse graduation rates. My linear regression model shows that both absenteeism rate and student poverty have a significant impact on exam results. But since the slope for student poverty is further from 0 it indicates that student poverty is an even bigger indicator of academic success than absenteeism rate.</p>
 </section>
 <section id="recommendations" class="level2">
 <h2 class="anchored" data-anchor-id="recommendations">Recommendations</h2>
-<p>Recommendations (~1/2 page): a prediction or recommendation for the person with the problem, based on your results, and how certain you are of it.</p>
+<p>Based on my results, I recommend schools attempt to lower both the effects of student poverty and the rate of absenteeism. One way I think the effects of student poverty could be reduced is by providing additional aid to students from lower income families. For example, perhaps students living in poverty don’t have access to a reliable internet connection or computers at home to study. The school could help those students by providing them access to library computers before or after school where those students could study and complete their work. For chronically absent students, schools should work with parents to help address the conditions that cause these students to constantly miss class. Due to the high correlation values between absenteeism, poverty, and academic success, I am fairly confident that improving reducing absenteeism rates and student poverty would improve academic outcomes. But I am not sure how effective my recommendations for reducing these things would be. I would need to review or conduct research into these factors to better address them.</p>
 </section>
 <section id="limitations" class="level1">
 <h1>Limitations</h1>
-<p>Limitations (~1/2 page): problems with the data and the methods, including reliability and validity, and what your model cannot tell us.</p>
-<p>Limitations, ethics and privacy, and AI disclosure. The limitations of the data and the analysis are thoughtfully considered, including reliability and validity, and any ideas for future work are realistic and relevant. Privacy and ethical issues in collecting the data or in the analysis are discussed, along with what was done about them.</p>
+<p>One limitation of this study is that due to page and time constraints, I couldn’t analyze more variables against more academic success metrics. I think a lot of these variables could be compared against each other in more detail to extract better conclusions. For example, perhaps poverty rate affects absenteeism which could mean an interaction effects model would be more useful here. The datasets used also present several limitations due to the datasets having varying amounts of rows. Most of the datasets I used have around 9700 rows once cleaned, but that dataset on graduation rates only has 2309 rows. This might explain the worse r value for the linear regression model on using graduation rates. That dataset might have less rows due to certain schools withholding that information for privacy. Those rows being missing for a reason rather than completely at random means there could be significant patterns the model misses. Finally, my model has an adjusted r squared of about 0.60 and my linear regression lines have a r of about -0.73 which means the two variables I looked at still do not explain a decent amount of the variation within the data, so there are likely many more variables affecting the outcomes here.</p>
 </section>
 <section id="ethics-and-privacy" class="level1">
 <h1>Ethics and privacy</h1>
-<p>Ethics and privacy (~1/2 page): privacy concerns and ethical issues in how the data were collected or how you analyzed them, and what you did about them.</p>
+<p>I used publicly available data for this project which meant I didn’t have to worry as much about leaking sensitive information since all the information used is widely available. However, there are still several privacy concerns and ethical issues at question with the data I used. A reasonable privacy concern is that some schools can be very small and people might infer things about people from that school by looking at the data. For example, a small school in a lower class community might have near 100% of students receiving free or reduced price meals. People could then assume things about the financial situation of people from that school. But I noticed the data for a lot of the smaller schools was replaced with a “*“, so I believe the California Department of Education already took steps to prevent this by not releasing a lot of information for these smaller schools. But even if there is not much of a privacy concern by collecting this data, I still believe there is a large ethical concern due to the fact these datasets involve collecting data from minors. The data is also collected involuntarily. Not everyone might feel comfortable with having their academic results or whether or not they graduated included in a dataset. But schools also need to collect data to make sure they meet requirements and to improve their abilities in the future. So there are potentially conflicting wants here. Since the data was already collected, there is not much I could do to resolve these ethical concerns. But I would encourage schools to better inform students of the data they collect about them and potentially allow students to opt out of some data collection.</p>
 </section>
 <section id="ai-disclosure" class="level1">
 <h1>AI disclosure</h1>
-<p>AI disclosure (a few sentences): how you used LLMs or other AI tools in this project. Compare it to your proposal’s LLM disclaimer and say what changed.</p>
-<p>I used ChatGPT initially to help brainstorm project ideas and find quality data sources and sources how help explain the datasets. I also used ChatGPT to help me understand quirks in the datasets such as titles being treated as column names in the Excel sheets and how to read the tab and carat separated datasets into R.</p>
-<p>Organization and formatting. The report is neatly written and organized with clear section headers and appropriately sized figures with informative labels. Numerical results are displayed with a reasonable number of digits. Citations and links are properly formatted. There is no extraneous output, such as glimpses or unnecessary tables that aren’t crucial to your results. Warnings and messages are hidden in both versions. Both report.pdf (code hidden) and report.html (code showing) are in the repo. The main body of the PDF (everything except the appendix) is between 10 and 15 pages.</p>
+<p>I used ChatGPT initially to help brainstorm project ideas and find quality data sources and sources how help explain the datasets. I also used ChatGPT to help me understand quirks in the datasets such as titles being treated as column names in the Excel sheets and how to read the tab and carat separated datasets into R. I used ChatGPT for helping me find and understand functions such as the paste() function to combine strings, how to customize the tbl_summary() function, and how to ignore missing values when using cor() to avoid it returning NA. Comparing it to my proposal’s LLM disclaimer, I think I mostly followed it. The one area I differed was in this report I used AI to help me find relevant functions, such as the paste() function, for working with data rather than just for debugging like I said in the proposal.</p>
 </section>
 
 </main>
